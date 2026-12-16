@@ -56,7 +56,7 @@ main { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); g
 .masked { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
 form.card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: grid; gap: 16px; box-shadow: 0 1px 2px rgba(40,30,20,.05), 0 12px 32px rgba(40,30,20,.08); }
 .row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
-.field { display: grid; gap: 6px; min-width: 0; }
+.field { display: grid; gap: 6px; min-width: 0; align-content: start; }
 .field label { font-weight: 600; font-size: 14px; }
 .field small { color: var(--ink-soft); font-size: 12px; }
 .field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
@@ -70,6 +70,11 @@ form.card { background: var(--surface); border: 1px solid var(--line); border-ra
 .topics span { display: inline-block; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; }
 .topics input:checked + span { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .topics input:focus-visible + span { outline: 3px solid var(--clay); outline-offset: 2px; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 4px; }
+.quick span { font-size: 12px; color: var(--ink-soft); margin-inline-end: 2px; }
+.quick button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.quick button:hover { border-color: var(--brand); }
+.quick button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
 .check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink-soft); }
 .check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); flex: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); font-weight: 600; cursor: pointer; }
@@ -129,7 +134,16 @@ footer .wrap { padding-block: 18px; display: flex; justify-content: space-betwee
     </fieldset>
     <div class="field"><label for="product">Produit concerné <small>(facultatif)</small></label>
       <select id="product" name="product"><option value="">— Aucun en particulier —</option></select></div>
-    <div class="field"><label for="msg">Ton message</label><textarea id="msg" name="message" maxlength="2000" required></textarea><small data-count>0 / 2000</small><span class="err" data-err="message" hidden></span></div>
+    <div class="field"><label for="msg">Ton message</label>
+      <div class="quick" role="group" aria-label="Messages rapides">
+        <span>Messages rapides :</span>
+        <button type="button" data-quick-msg="interet">💛 Ce produit m'intéresse</button>
+        <button type="button" data-quick-msg="dispo">📦 Est-il disponible ?</button>
+        <button type="button" data-quick-msg="retour">🔔 Quand revient-il ?</button>
+        <button type="button" data-quick-msg="conseil">✨ Il est fait pour moi ?</button>
+        <button type="button" data-quick-msg="prix">🏷️ Son prix ?</button>
+      </div>
+      <textarea id="msg" name="message" maxlength="2000" required></textarea><small data-count>0 / 2000</small><span class="err" data-err="message" hidden></span></div>
     <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
     <label class="check"><input type="checkbox" name="ok" required> <span>J'accepte que Lunéa utilise mon prénom et mon e-mail pour me répondre.</span></label>
     <span class="err" data-err="ok" hidden></span>
@@ -167,6 +181,29 @@ var CONTACT_SETTINGS = {
 
   var msg = document.getElementById("msg"), count = document.querySelector("[data-count]");
   msg.addEventListener("input", function () { count.textContent = msg.value.length + " / 2000"; });
+
+  // messages rapides : un clic écrit le message (on peut ensuite le modifier)
+  function produit() { return sel.value ? "« " + sel.value + " »" : "ce produit"; }
+  var QUICK = {
+    interet: function () { return "Bonjour, " + produit() + " m'intéresse beaucoup ! Pouvez-vous m'en dire plus ? Merci 😊"; },
+    dispo: function () { return "Bonjour, " + produit() + " est-il disponible en ce moment ? Merci !"; },
+    retour: function () { return "Bonjour, quand " + produit() + " revient-il en stock ? Pouvez-vous me prévenir ? Merci !"; },
+    conseil: function () { return "Bonjour, j'hésite : " + produit() + " est-il adapté à mon type de peau / de cheveux ? Merci pour votre conseil."; },
+    prix: function () { return "Bonjour, pouvez-vous me donner le prix et les formats de " + produit() + " ? Merci !"; }
+  };
+  var TOPIC = { interet: "Conseil beauté", dispo: "Disponibilité d'un produit", retour: "Disponibilité d'un produit", conseil: "Conseil beauté", prix: "Autre" };
+  var lastQuick = null;
+  function useQuick(k) {
+    lastQuick = k; msg.value = QUICK[k](); msg.dispatchEvent(new Event("input"));
+    var t = form.querySelector('input[name="topic"][value="' + TOPIC[k] + '"]'); if (t) t.checked = true;
+    document.querySelectorAll("[data-quick-msg]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.quickMsg === k)); });
+    err("message", "");
+  }
+  document.querySelectorAll("[data-quick-msg]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); b.addEventListener("click", function () { useQuick(b.dataset.quickMsg); msg.focus(); }); });
+  sel.addEventListener("change", function () { if (lastQuick && msg.value === "" ) return; if (lastQuick) useQuick(lastQuick); });
+  msg.addEventListener("input", function (e) { if (e.isTrusted) { lastQuick = null; document.querySelectorAll("[data-quick-msg]").forEach(function (b) { b.setAttribute("aria-pressed", "false"); }); } });
+  var ask = q.get("message");
+  if (ask && QUICK[ask]) useQuick(ask);
 
   function err(name, text) {
     var box = form.querySelector('[data-err="' + name + '"]'), input = form.elements[name];
