@@ -245,6 +245,22 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
 .instore { font-size: 13px; color: var(--ink-soft); display: grid; gap: 4px; }
 .instore div { display: flex; justify-content: space-between; gap: 8px; }
 
+/* likes */
+.name-box { border: 0; border-radius: 24px; padding: 0; width: min(440px, calc(100% - 24px)); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+.name-box::backdrop { background: rgba(20,15,10,.5); }
+.name-box form { padding: 28px; display: grid; gap: 10px; }
+.name-box h2 { margin: 0; font-size: 32px; }
+.name-box p { margin: 0 0 6px; color: var(--ink-soft); font-size: 14px; }
+.name-box label { font-weight: 600; font-size: 14px; }
+.name-box input { height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg); }
+.name-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.sheet-like { justify-self: start; min-height: 40px; }
+.sheet-like[aria-pressed="true"] { border-color: var(--clay); color: var(--clay); }
+.sheet-like[aria-pressed="true"] svg { fill: var(--clay); }
+.sheet-like svg { stroke: currentColor; fill: none; }
+.hello { border: 0; background: var(--surface-2); border-radius: 999px; padding: 0 12px; height: 34px; align-self: center; font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 520px) { .hello { display: none; } }
+
 /* panier */
 .drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: var(--surface); z-index: 41; display: flex; flex-direction: column; box-shadow: -10px 0 40px rgba(0,0,0,.18);
   padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); padding-right: env(safe-area-inset-right, 0px); }
@@ -328,8 +344,9 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
       <input id="q" type="search" placeholder="Rechercher un soin, un ingrédient…" autocomplete="off">
     </form>
     <div class="actions">
+      <button class="hello" type="button" data-name-change hidden></button>
       <button class="icon-btn" type="button" aria-label="Mon compte"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
-      <button class="icon-btn" type="button" aria-label="Mes favoris"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="count" data-fav-count hidden>0</span></button>
+      <button class="icon-btn" type="button" aria-label="Mes produits aimés"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="count" data-fav-count hidden>0</span></button>
       <button class="icon-btn" type="button" aria-label="Ouvrir le panier" data-cart-open aria-controls="cart"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="count" data-cart-count hidden>0</span></button>
     </div>
   </div>
@@ -496,6 +513,18 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
   <div class="wrap foot-bottom"><span>© 2026 Lunéa — marque fictive, site de démonstration.</span><span>Paiement sécurisé · CB · Visa · Mastercard (démo)</span></div>
 </footer>
 
+<!-- Prénom pour les likes -->
+<dialog class="name-box" data-name-box aria-labelledby="name-title">
+  <form data-name-form>
+    <span class="eyebrow">Tu aimes ce produit ?</span>
+    <h2 id="name-title">Comment tu t'appelles ?</h2>
+    <p>Ton prénom est envoyé à Lunéa avec ton « J'aime », pour qu'on sache qui apprécie quoi. Rien d'autre n'est envoyé.</p>
+    <label for="who-name">Prénom</label>
+    <input id="who-name" data-name-input type="text" maxlength="30" autocomplete="given-name" required>
+    <div class="name-actions"><button class="btn" type="button" data-name-cancel>Annuler</button><button class="btn primary" type="submit">♥ Envoyer mon like</button></div>
+  </form>
+</dialog>
+
 <!-- Fiche produit -->
 <dialog class="sheet" data-sheet aria-labelledby="sheet-title"></dialog>
 
@@ -516,6 +545,15 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
 <p class="toast" data-toast role="status" hidden></p>
 
 <script>
+// ================================================================== RÉGLAGES DES MESSAGES « J'AIME »
+// Quand quelqu'un like un produit, la propriétaire du site reçoit un message :
+//  1) une notification sur son téléphone (appli gratuite « ntfy », abonnée au sujet ci-dessous) ;
+//  2) un e-mail (service gratuit Web3Forms : colle ta clé entre les guillemets, sinon pas d'e-mail).
+var LIKE_SETTINGS = {
+  ntfyTopic: "lunea-i5krlezd1dl8uz",   // le nom secret de ton canal de notifications
+  web3formsKey: ""                      // ta clé Web3Forms (reçue par e-mail sur web3forms.com)
+};
+
 (function () {
   "use strict";
   // ---------------------------------------------------------------- catalogue (marque fictive)
@@ -732,7 +770,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
       : '<button class="btn primary" type="button" data-quick="' + p.id + '">Ajouter au panier<span class="sr-only"> : ' + esc(p.name) + "</span></button>";
     return '<li class="card"><button type="button" class="visual" style="' + bg(p) + '" data-open="' + p.id + '" aria-label="Voir la fiche : ' + esc(p.name) + '">' + art(p, p.id) + "</button>" +
       '<div class="tags">' + (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") + "</div>" +
-      '<button class="icon-btn fav" type="button" data-fav="' + p.id + '" aria-pressed="' + !!favs[p.id] + '" aria-label="Ajouter ' + esc(p.name) + ' aux favoris"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>' +
+      '<button class="icon-btn fav" type="button" data-fav="' + p.id + '" aria-pressed="' + !!favs[p.id] + '" aria-label="J\'aime : ' + esc(p.name) + '"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>' +
       '<div class="body"><span class="brandline">' + GENDERS[p.gender] + " · " + CATS[p.cat] + " · " + p.formats.map(function (f) { return f.size; }).join(" / ") + "</span>" +
       "<h3>" + esc(p.name) + "</h3>" +
       '<span class="rating"><span aria-hidden="true">★</span> ' + p.rating.toString().replace(".", ",") + " · " + p.reviews + " avis</span>" +
@@ -802,7 +840,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
     var tabs = [["Description", p.desc], ["Ingrédients", p.inci], ["Utilisation", p.use]];
     var stores = STORES.map(function (st, i) { var here = s === "ok" ? (i < 3) : s === "low" ? (i === 0) : false; return "<div><span>" + st[0] + '</span><span class="stock ' + (here ? "ok" : "out") + '">' + (here ? "Disponible" : "Indisponible") + "</span></div>"; }).join("");
     sheet.innerHTML = '<div class="sheet-in"><div class="visual" style="' + bg(p) + '">' + art(p, "sheet") + '<button class="icon-btn close" type="button" data-close-sheet aria-label="Fermer la fiche"><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>' +
-      '<div class="info"><span class="eyebrow">' + GENDERS[p.gender] + " · " + CATS[p.cat] + (p.label ? " · " + esc(p.label) : "") + '</span><h2 id="sheet-title">' + esc(p.name) + "</h2>" +
+      '<div class="info"><button class="btn sheet-like" type="button" data-fav="' + p.id + '" aria-pressed="' + !!favs[p.id] + '"><svg aria-hidden="true" width="18" height="18"><use href="#i-heart"/></svg> J\'aime ce produit</button><span class="eyebrow">' + GENDERS[p.gender] + " · " + CATS[p.cat] + (p.label ? " · " + esc(p.label) : "") + '</span><h2 id="sheet-title">' + esc(p.name) + "</h2>" +
       '<span class="rating" style="color:var(--ink-soft);font-size:14px"><span style="color:var(--clay)" aria-hidden="true">★★★★★</span> ' + p.rating.toString().replace(".", ",") + " / 5 · " + p.reviews + " avis</span>" +
       '<div><b style="display:block;margin-bottom:8px;font-size:13px">Format</b><div class="sizes" role="group" aria-label="Choisir un format">' + p.formats.map(function (x, i) {
         var xs = fstate(x); return '<button type="button" data-fmt="' + i + '" aria-pressed="' + (i === fi) + '"><b>' + x.size + " · " + euro(x.price) + '</b><small style="color:var(--' + xs + ')">' + esc(stockText(x)) + "</small></button>"; }).join("") + "</div></div>" +
@@ -876,10 +914,61 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
     }
     if ((t = e.target.closest("[data-plus]"))) { var pr = t.dataset.plus.split("|"); add(pr[0], +pr[1], 1); }
     if ((t = e.target.closest("[data-minus]"))) { var k = t.dataset.minus; if (--cart[k] <= 0) delete cart[k]; save("lunea-cart", cart); paintCart(); }
-    if ((t = e.target.closest("[data-fav]"))) {
-      favs[t.dataset.fav] = !favs[t.dataset.fav]; save("lunea-favs", favs); t.setAttribute("aria-pressed", String(!!favs[t.dataset.fav])); paintFavs();
-    }
+    if ((t = e.target.closest("[data-fav]"))) toggleLike(t.dataset.fav);
   });
+  // ---------------------------------------------------------------- likes → message to the owner
+  var who = load("lunea-name", ""), told = load("lunea-told", {}), pendingLike = null;
+  var nameBox = $("[data-name-box]"), nameForm = $("[data-name-form]");
+  function toggleLike(id) {
+    if (favs[id]) { favs[id] = false; save("lunea-favs", favs); syncHearts(id); paintFavs(); return; }
+    if (!who) { pendingLike = id; openName(); return; }
+    like(id);
+  }
+  function like(id) {
+    favs[id] = true; save("lunea-favs", favs); syncHearts(id); paintFavs();
+    var p = P.find(function (x) { return x.id === id; });
+    if (told[id]) { toast("♥ Ajouté à tes favoris."); return; }
+    told[id] = true; save("lunea-told", told);
+    notify(p).then(function (ok) { toast(ok ? "♥ Merci " + who + " ! Lunéa a été prévenue que tu aimes ce produit." : "♥ Ajouté à tes favoris."); });
+  }
+  function syncHearts(id) {
+    document.querySelectorAll('[data-fav="' + id + '"]').forEach(function (b) { b.setAttribute("aria-pressed", String(!!favs[id])); });
+  }
+  function notify(p) {
+    var text = who + " a liké « " + p.name + " » (" + GENDERS[p.gender] + " · " + CATS[p.cat] + " · " + euro(minPrice(p)) + ").";
+    var when = new Date().toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+    var jobs = [];
+    if (LIKE_SETTINGS.ntfyTopic) {
+      jobs.push(fetch("https://ntfy.sh/", {
+        method: "POST",
+        body: JSON.stringify({ topic: LIKE_SETTINGS.ntfyTopic, title: "♥ Nouveau like sur Lunéa", message: text + "\n" + when, tags: ["heart"] })
+      }).then(function (r) { return r.ok; }).catch(function () { return false; }));
+    }
+    if (LIKE_SETTINGS.web3formsKey) {
+      jobs.push(fetch("https://api.web3forms.com/submit", {
+        method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ access_key: LIKE_SETTINGS.web3formsKey, subject: "♥ " + who + " a liké " + p.name, from_name: "Site Lunéa", message: text + "\nLe " + when })
+      }).then(function (r) { return r.ok; }).catch(function () { return false; }));
+    }
+    return Promise.all(jobs).then(function (res) { return res.some(Boolean); });
+  }
+  function openName() {
+    $("[data-name-input]").value = who;
+    if (nameBox.showModal) nameBox.showModal(); else nameBox.setAttribute("open", "");
+    $("[data-name-input]").focus();
+  }
+  function closeName() { if (nameBox.close) nameBox.close(); else nameBox.removeAttribute("open"); }
+  nameForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = $("[data-name-input]").value.replace(/\s+/g, " ").trim().slice(0, 30);
+    if (!v) { $("[data-name-input]").focus(); return; }
+    who = v; save("lunea-name", who); closeName(); paintWho();
+    if (pendingLike) { var id = pendingLike; pendingLike = null; like(id); }
+  });
+  $("[data-name-cancel]").addEventListener("click", function () { pendingLike = null; closeName(); });
+  $("[data-name-change]").addEventListener("click", function () { pendingLike = null; openName(); });
+  function paintWho() { var c = $("[data-name-change]"); c.hidden = !who; c.textContent = who ? "Bonjour " + who + " · changer" : ""; }
+
   function paintFavs() { var n = Object.keys(favs).filter(function (k) { return favs[k]; }).length, c = $("[data-fav-count]"); c.textContent = n; c.hidden = !n; }
 
   // ---------------------------------------------------------------- diagnostic, newsletter, toast, live clock
@@ -903,7 +992,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
   var t0 = Date.now();
   setInterval(function () { var s = Math.round((Date.now() - t0) / 1000) % 60; $("[data-sync]").textContent = s < 5 ? "Mis à jour à l'instant" : "Mis à jour il y a " + s + " s"; if (s >= 59) t0 = Date.now(); }, 1000);
 
-  renderHero(); renderWho(); renderUniverses(); renderStores(); renderAll(); paintCart(); paintFavs();
+  renderHero(); renderWho(); renderUniverses(); renderStores(); renderAll(); paintCart(); paintFavs(); paintWho();
 })();
 </script>
 </body>
