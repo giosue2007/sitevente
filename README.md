@@ -51,6 +51,8 @@ Même clé que pour les likes : `lunea-cle` (elle se règle dans les deux pages)
 
 ## Nouveautés
 
+- **Tout le site en 3D** : chaque produit (catalogue, univers, Femme/Homme, accueil, vus récemment) est dessiné en 3D et tourne. Le produit survolé tourne plus vite.
+- **Ordre alphabétique** : les produits, univers et filtres sont rangés de A à Z (tri Z → A possible).
 - **Vitrine 3D** et **fiches produit en 3D** : les flacons tournent tout seuls, on les fait tourner à la souris ou au doigt (Three.js).
 - **Vus récemment** : les derniers produits ouverts par le visiteur.
 - **Toutes les langues** : menu 🌐 avec plus de 120 langues (traduction automatique Google). Le choix est gardé.

@@ -92,7 +92,7 @@ nav.cats button:hover, nav.cats button[aria-pressed="true"] { color: var(--ink);
 :root[data-theme="dark"] .hero-art { background: radial-gradient(120% 90% at 70% 20%, #4a3a30, #2e2621 60%, #1f1a17); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-art { background: radial-gradient(120% 90% at 70% 20%, #4a3a30, #2e2621 60%, #1f1a17); } }
 .hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.live { position: absolute; left: 18px; bottom: 18px; display: flex; gap: 10px; align-items: center; background: color-mix(in srgb, var(--surface) 92%, transparent); padding: 10px 14px; border-radius: 14px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 36px); }
+.live { z-index: 6; position: absolute; left: 18px; bottom: 18px; display: flex; gap: 10px; align-items: center; background: color-mix(in srgb, var(--surface) 92%, transparent); padding: 10px 14px; border-radius: 14px; font-size: 13px; box-shadow: var(--shadow); max-width: calc(100% - 36px); }
 .live b { display: block; }
 .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); animation: pulse 2s infinite; flex: none; }
 @keyframes pulse { 70% { box-shadow: 0 0 0 10px transparent; } }
@@ -126,7 +126,7 @@ nav.cats button:hover, nav.cats button[aria-pressed="true"] { color: var(--ink);
 .who b { font: 600 40px/1 var(--serif); }
 .who span { font-size: 14px; }
 .who .go { justify-self: start; margin-top: 8px; background: #1d1b18; color: #faf7f2; border-radius: 999px; padding: 10px 18px; font-weight: 600; font-size: 14px; }
-.who svg { width: 100%; height: 220px; }
+.who svg { width: 100%; height: 220px; display: block; }
 .who:hover .go { background: #2f4a3d; }
 @media (max-width: 760px) { .who-grid { grid-template-columns: minmax(0, 1fr); } .who b { font-size: 32px; } }
 
@@ -155,7 +155,7 @@ aside.filters { position: sticky; top: 132px; align-self: start; max-height: cal
 .filter-toggle { display: none; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; list-style: none; margin: 0; padding: 0; }
 .card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; transition: box-shadow .25s, transform .25s; }
-.card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.card:hover { box-shadow: var(--shadow); }
 .card .visual { position: relative; aspect-ratio: 1; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; width: 100%; }
 .card .visual svg { width: 62%; height: 78%; transition: transform .4s; }
 .card:hover .visual svg { transform: scale(1.04) rotate(-1deg); }
@@ -264,6 +264,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
 .sheet-like svg { stroke: currentColor; fill: none; }
 .write-us { align-self: center; text-decoration: none; font-weight: 600; font-size: 13px; padding: 0 14px; height: 36px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; margin-inline-end: 4px; }
 .write-us:hover { border-color: var(--ink-soft); }
+.write-us span { margin-inline-start: 6px; }
 @media (max-width: 760px) { .write-us { padding: 0 10px; } .write-us span { display: none; } }
 .hello { border: 0; background: var(--surface-2); border-radius: 999px; padding: 0 12px; height: 34px; align-self: center; font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .hello { display: none; } }
@@ -283,6 +284,15 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
 .vitrine-row b { font: 600 28px/1 var(--serif); }
 .vitrine-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .vitrine-nav span { min-width: 52px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+/* tout le site en 3D : un seul canvas dessine chaque produit à sa place */
+.stage3d { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+.p3d-on [data-p3d] > svg { visibility: hidden; }
+.hero-3d { position: absolute; inset: 0; }
+.slot3d { position: absolute; display: block; }
+.who-art { position: relative; display: block; height: 220px; }
+.who-art svg { height: 100%; }
+.p3d-on .who-art svg, .p3d-on [data-hero] { visibility: hidden; }
+.card .tags, .card .fav { z-index: 6; }
 /* vus récemment */
 .recent { list-style: none; margin: 0; padding: 0 0 6px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 200px); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; }
 .recent li { scroll-snap-align: start; }
@@ -405,11 +415,11 @@ body { top: 0 !important; }
       <li><button type="button" data-cat="" aria-pressed="true">Tout</button></li>
       <li><button type="button" data-gender="femme" aria-pressed="false">Femme</button></li>
       <li><button type="button" data-gender="homme" aria-pressed="false">Homme</button></li>
-      <li><button type="button" data-cat="visage" aria-pressed="false">Soin visage</button></li>
+      <li><button type="button" data-cat="barbe" aria-pressed="false">Barbe & rasage</button></li>
       <li><button type="button" data-cat="capillaire" aria-pressed="false">Capillaire</button></li>
       <li><button type="button" data-cat="corps" aria-pressed="false">Corps</button></li>
       <li><button type="button" data-cat="maquillage" aria-pressed="false">Maquillage</button></li>
-      <li><button type="button" data-cat="barbe" aria-pressed="false">Barbe & rasage</button></li>
+      <li><button type="button" data-cat="visage" aria-pressed="false">Soin visage</button></li>
       <li><button type="button" data-stock-nav="pre" aria-pressed="false">Précommandes</button></li>
     </ul>
   </nav>
@@ -431,6 +441,7 @@ body { top: 0 !important; }
     </div>
     <div class="hero-art" aria-hidden="true">
       <svg viewBox="0 0 500 400" data-hero></svg>
+      <div class="hero-3d" data-hero-3d></div>
       <div class="live"><span class="pulse"></span><div><b>Stock synchronisé</b><span data-sync>Mis à jour à l'instant</span></div></div>
     </div>
   </section>
@@ -497,7 +508,9 @@ body { top: 0 !important; }
           <p data-result-count role="status">0 produit</p>
           <label><span class="sr-only">Trier par</span>
             <select data-sort>
-              <option value="avail">Trier : disponibles d'abord</option>
+              <option value="az">Trier : ordre alphabétique (A → Z)</option>
+              <option value="za">Ordre alphabétique (Z → A)</option>
+              <option value="avail">Disponibles d'abord</option>
               <option value="pop">Les mieux notés</option>
               <option value="asc">Prix croissant</option>
               <option value="desc">Prix décroissant</option>
@@ -806,6 +819,70 @@ body { top: 0 !important; }
       }).catch(function () { /* stays 2D */ });
     }
   };
+
+  // ---- one WebGL canvas over the whole page draws every product holder ([data-p3d]) in 3D
+  var stage = null;
+  function startStage(T) {
+    if (stage) return;
+    var canvas = document.createElement("canvas"); canvas.className = "stage3d"; canvas.setAttribute("aria-hidden", "true");
+    document.body.appendChild(canvas);
+    var r = new T.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    r.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+    if (T.sRGBEncoding) r.outputEncoding = T.sRGBEncoding;
+    r.toneMapping = T.ACESFilmicToneMapping; r.autoClear = false; r.setClearColor(0x000000, 0);
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    var scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 100);
+    scene.add(new T.HemisphereLight(0xfff6ec, 0x6a5a4a, .55));
+    var key = new T.DirectionalLight(0xffffff, 1.1); key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(512, 512); key.shadow.radius = 5; scene.add(key);
+    var rim = new T.DirectionalLight(0xffe2cc, .6); rim.position.set(-5, 3, -4); scene.add(rim);
+    var ground = new T.Mesh(new T.CircleGeometry(3, 40), new T.ShadowMaterial({ opacity: .16 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+    var models = {}, yaw = new WeakMap(), hovered = null, last = performance.now();
+    document.addEventListener("pointerover", function (e) { hovered = e.target.closest && e.target.closest(".card, .universe, .who, .recent li"); });
+    function model(p) {
+      if (!models[p.id]) { var m = build(T, p); m.visible = false; scene.add(m); models[p.id] = m; }
+      return models[p.id];
+    }
+    document.documentElement.classList.add("p3d-on");
+    stage = { products: {} };
+    function frame(now) {
+      requestAnimationFrame(frame);
+      var dt = Math.min(.05, (now - last) / 1000); last = now;
+      if (document.hidden) return;
+      var W = innerWidth, H = innerHeight;
+      if (canvas.width !== Math.round(W * r.getPixelRatio()) || canvas.height !== Math.round(H * r.getPixelRatio())) r.setSize(W, H, false);
+      r.setScissorTest(false); r.clear();
+      var holders = document.querySelectorAll("[data-p3d]");
+      r.setScissorTest(true);
+      for (var i = 0; i < holders.length; i++) {
+        var el = holders[i];
+        if (el.closest("dialog, .drawer, [hidden]")) continue;
+        var b = el.getBoundingClientRect();
+        if (b.bottom < 0 || b.top > H || b.right < 0 || b.left > W || b.width < 8) continue;
+        var p = stage.products[el.getAttribute("data-p3d")]; if (!p) continue;
+        var m = model(p), y = yaw.get(el);
+        if (y == null) y = (i * 1.3) % 6.28 - .4;
+        var hot = hovered && hovered.contains(el);
+        if (!still) y += dt * (hot ? 2.2 : .45);
+        yaw.set(el, y);
+        m.visible = true; m.rotation.y = y;
+        var h = m.userData.height, aspect = b.width / b.height, d = (h * 2.6 + 1.6) * Math.max(1, .9 / aspect) * (+el.getAttribute("data-p3d-zoom") || 1);
+        cam.aspect = aspect; cam.updateProjectionMatrix();
+        cam.position.set(0, h * .62, d); cam.lookAt(0, h * .48, 0);
+        var x = b.left, yb = H - b.bottom;
+        r.setViewport(x, yb, b.width, b.height); r.setScissor(x, yb, b.width, b.height);
+        r.clearDepth(); r.render(scene, cam);
+        m.visible = false;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  window.Lunea3D.page = function (products) {
+    if (!webgl() || document.documentElement.getAttribute("data-3d") === "off") return;
+    loadThree().then(function (T) {
+      startStage(T);
+      products.forEach(function (p) { stage.products[p.id] = p; });
+    }).catch(function () {});
+  };
 })();
 
 </script>
@@ -922,7 +999,8 @@ var LIKE_SETTINGS = {
   function bg(p) { return "background: radial-gradient(90% 80% at 50% 35%, " + shade(p.color, .78) + ", " + shade(p.color, .55) + ")"; }
 
   // ---------------------------------------------------------------- state
-  var F = { gender: new Set(), cat: new Set(), type: new Set(), need: new Set(), stock: new Set(), max: 80, q: "" }, SORT = "avail";
+  var AZ = function (a, b) { return a.localeCompare(b, "fr", { sensitivity: "base" }); };
+  var F = { gender: new Set(), cat: new Set(), type: new Set(), need: new Set(), stock: new Set(), max: 80, q: "" }, SORT = "az";
   var cart = load("lunea-cart", {}), favs = load("lunea-favs", {}), alerts = load("lunea-alerts", {});
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -941,6 +1019,8 @@ var LIKE_SETTINGS = {
   function sorted(list) {
     var rank = { ok: 0, low: 1, pre: 2, out: 3 };
     return list.slice().sort(function (a, b) {
+      if (SORT === "az") return AZ(a.name, b.name);
+      if (SORT === "za") return AZ(b.name, a.name);
       if (SORT === "asc") return minPrice(a) - minPrice(b);
       if (SORT === "desc") return minPrice(b) - minPrice(a);
       if (SORT === "pop") return b.rating - a.rating;
@@ -955,7 +1035,7 @@ var LIKE_SETTINGS = {
       return [v, n];
     });
   }
-  function uniq(key) { var s = new Set(); P.forEach(function (p) { p[key].forEach(function (v) { s.add(v); }); }); return Array.from(s).sort(); }
+  function uniq(key) { var s = new Set(); P.forEach(function (p) { p[key].forEach(function (v) { s.add(v); }); }); return Array.from(s).sort(AZ); }
   function buildFilter(key, values, labeler) {
     $('[data-f="' + key + '"]').innerHTML = counts(key, values).map(function (vn) {
       return '<label><input type="checkbox" data-fk="' + key + '" value="' + esc(vn[0]) + '"' + (F[key].has(vn[0]) ? " checked" : "") + "> " + esc(labeler(vn[0])) + "<em>" + vn[1] + "</em></label>";
@@ -965,7 +1045,7 @@ var LIKE_SETTINGS = {
   function buildFilters() {
     buildFilter("stock", ["ok", "low", "pre", "out"], function (v) { return STOCK[v]; });
     buildFilter("gender", ["femme", "homme"], function (v) { return GENDERS[v]; });
-    buildFilter("cat", Object.keys(CATS), function (v) { return CATS[v]; });
+    buildFilter("cat", Object.keys(CATS).sort(function (a, b) { return AZ(CATS[a], CATS[b]); }), function (v) { return CATS[v]; });
     buildFilter("type", uniq("type"), cap);
     buildFilter("need", uniq("need"), cap);
   }
@@ -1034,7 +1114,7 @@ var LIKE_SETTINGS = {
     var act = s === "out" ? '<button class="btn" type="button" data-open="' + p.id + '">🔔 Me prévenir du retour</button>'
       : s === "pre" ? '<button class="btn" type="button" data-open="' + p.id + '">Précommander</button>'
       : '<button class="btn primary" type="button" data-quick="' + p.id + '">Ajouter au panier<span class="sr-only"> : ' + esc(p.name) + "</span></button>";
-    return '<li class="card"><button type="button" class="visual" style="' + bg(p) + '" data-open="' + p.id + '" aria-label="Voir la fiche : ' + esc(p.name) + '">' + art(p, p.id) + "</button>" +
+    return '<li class="card"><button type="button" class="visual" style="' + bg(p) + '" data-p3d="' + p.id + '" data-open="' + p.id + '" aria-label="Voir la fiche : ' + esc(p.name) + '">' + art(p, p.id) + "</button>" +
       '<div class="tags">' + (p.label ? '<span class="label">' + esc(p.label) + "</span>" : "") + "</div>" +
       '<button class="icon-btn fav" type="button" data-fav="' + p.id + '" aria-pressed="' + !!favs[p.id] + '" aria-label="J\'aime : ' + esc(p.name) + '"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>' +
       '<div class="body"><span class="brandline">' + GENDERS[p.gender] + " · " + CATS[p.cat] + " · " + p.formats.map(function (f) { return f.size; }).join(" / ") + "</span>" +
@@ -1051,9 +1131,9 @@ var LIKE_SETTINGS = {
   }
   document.addEventListener("click", function (e) { if (e.target.closest("[data-reset2]")) resetAll(); });
   function renderUniverses() {
-    $("[data-universes]").innerHTML = Object.keys(CATS).map(function (k) {
-      var items = P.filter(function (p) { return p.cat === k; }), avail = items.filter(function (p) { var s = pstate(p); return s === "ok" || s === "low"; }).length, hero = items[0];
-      return '<button type="button" class="universe" data-univ="' + k + '"><span class="ph" style="' + bg(hero) + '">' + art(hero, "u" + k) + "</span><div><b>" + CATS[k] + "</b><span>" + avail + " sur " + items.length + " disponibles</span></div></button>";
+    $("[data-universes]").innerHTML = Object.keys(CATS).sort(function (a, b) { return AZ(CATS[a], CATS[b]); }).map(function (k) {
+      var items = P.filter(function (p) { return p.cat === k; }).sort(function (a, b) { return AZ(a.name, b.name); }), avail = items.filter(function (p) { var s = pstate(p); return s === "ok" || s === "low"; }).length, hero = items[0];
+      return '<button type="button" class="universe" data-univ="' + k + '"><span class="ph" style="' + bg(hero) + '" data-p3d="' + hero.id + '">' + art(hero, "u" + k) + "</span><div><b>" + CATS[k] + "</b><span>" + avail + " sur " + items.length + " disponibles</span></div></button>";
     }).join("");
   }
   document.addEventListener("click", function (e) {
@@ -1075,6 +1155,11 @@ var LIKE_SETTINGS = {
     $("[data-hero]").innerHTML = picks.map(function (p, i) {
       var a = pos[i]; return '<g transform="translate(' + a[0] + "," + a[1] + ") scale(" + a[2] + ')">' + art(p, "h" + i).replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>";
     }).join("");
+    // the same four products in 3D (left %, top %, width %, height %)
+    var slots = [[4, 22, 30, 58], [26, 8, 34, 72], [54, 18, 28, 62], [70, 46, 26, 46]];
+    $("[data-hero-3d]").innerHTML = picks.map(function (p, i) {
+      var b = slots[i]; return '<span class="slot3d" data-p3d="' + p.id + '" style="left:' + b[0] + "%;top:" + b[1] + "%;width:" + b[2] + "%;height:" + b[3] + '%"></span>';
+    }).join("");
   }
   function renderWho() {
     var conf = [["femme", "Femme", "Sérums, soins capillaires, maquillage et rituels corps.", ["serum-c", "masque", "rouge"], "linear-gradient(135deg, #f6e3d6, #e9c3ae)"],
@@ -1082,7 +1167,7 @@ var LIKE_SETTINGS = {
     $("[data-who]").innerHTML = conf.map(function (c) {
       var items = P.filter(function (p) { return p.gender === c[0] || p.gender === "mixte"; }), avail = items.filter(function (p) { var s = pstate(p); return s === "ok" || s === "low"; }).length;
       var art3 = c[3].map(function (id, i) { var p = P.find(function (x) { return x.id === id; }); return '<g transform="translate(' + (i * 95) + "," + (i === 1 ? 0 : 30) + ") scale(" + (i === 1 ? .95 : .8) + ')">' + art(p, "w" + c[0] + i).replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>"; }).join("");
-      return '<button type="button" class="who" data-gender-pick="' + c[0] + '" style="background:' + c[4] + '"><span class="txt"><b>' + c[1] + "</b><span>" + c[2] + "</span><span>" + avail + " soins disponibles maintenant</span><span class=\"go\">Voir la sélection " + c[1].toLowerCase() + ' →</span></span><svg viewBox="0 0 300 260" aria-hidden="true">' + art3 + "</svg></button>";
+      return '<button type="button" class="who" data-gender-pick="' + c[0] + '" style="background:' + c[4] + '"><span class="txt"><b>' + c[1] + "</b><span>" + c[2] + "</span><span>" + avail + " soins disponibles maintenant</span><span class=\"go\">Voir la sélection " + c[1].toLowerCase() + ' →</span></span><span class="who-art"><svg viewBox="0 0 300 260" aria-hidden="true">' + art3 + "</svg>" + c[3].map(function (id, i) { return '<span class="slot3d" data-p3d="' + id + '" style="left:' + (i * 32) + "%;top:" + (i === 1 ? 0 : 12) + "%;width:36%;height:" + (i === 1 ? 92 : 80) + '%"></span>'; }).join("") + "</span></button>";
     }).join("");
   }
   document.addEventListener("click", function (e) {
@@ -1162,7 +1247,7 @@ var LIKE_SETTINGS = {
     $("[data-sub]").textContent = euro(sub);
     $("[data-shipcost]").textContent = !keys.length ? "—" : ship ? euro(ship) : "Offerte";
     $("[data-total]").textContent = euro(sub + ship);
-    $("[data-ship]").innerHTML = sub >= FREE ? "<b>🎉 Livraison offerte !</b>" : "Plus que <b>" + euro(FREE - sub) + "</b> pour la livraison offerte" + '<span class="meter" aria-hidden="true"><i style="width:' + Math.min(100, sub / FREE * 100) + '%"></i></span>';
+    $("[data-ship]").innerHTML = sub >= FREE ? "<b>🎉 Livraison offerte !</b>" : "<span>Plus que <b>" + euro(FREE - sub) + "</b> pour la livraison offerte</span>" + '<span class="meter" aria-hidden="true"><i style="width:' + Math.min(100, sub / FREE * 100) + '%"></i></span>';
     var c = $("[data-cart-count]"); c.textContent = n; c.hidden = !n;
     $("[data-checkout]").disabled = !keys.length;
   }
@@ -1263,7 +1348,7 @@ var LIKE_SETTINGS = {
 
 
   // ---------------------------------------------------------------- vitrine 3D
-  var vk = 0, vlist = P.slice();
+  var vk = 0, vlist = P.slice().sort(function (a, b) { return AZ(a.name, b.name); });
   function paintVitrine() {
     var p = vlist[vk], s = pstate(p), stage = $("[data-vitrine-stage]");
     stage.style.cssText = bg(p);
@@ -1288,7 +1373,7 @@ var LIKE_SETTINGS = {
     $("[data-recent-sec]").hidden = !items.length;
     $("[data-recent]").innerHTML = items.map(function (p) {
       var s = pstate(p);
-      return '<li><button type="button" data-open="' + p.id + '" aria-label="Revoir : ' + esc(p.name) + '"><span class="mini" style="' + bg(p) + '">' + art(p, "r" + p.id) + '</span><span class="txt"><b>' + esc(p.name) + '</b><span class="stock ' + s + '">' + STOCK[s] + "</span></span></button></li>";
+      return '<li><button type="button" data-open="' + p.id + '" aria-label="Revoir : ' + esc(p.name) + '"><span class="mini" style="' + bg(p) + '" data-p3d="' + p.id + '">' + art(p, "r" + p.id) + '</span><span class="txt"><b>' + esc(p.name) + '</b><span class="stock ' + s + '">' + STOCK[s] + "</span></span></button></li>";
     }).join("");
   }
   $("[data-recent-clear]").addEventListener("click", function () { recent = []; save("lunea-recent", recent); paintRecent(); });
@@ -1334,6 +1419,7 @@ var LIKE_SETTINGS = {
   if (want !== "fr") setLang(want);
 
   renderHero(); renderWho(); renderUniverses(); renderStores(); renderAll(); paintCart(); paintFavs(); paintWho(); paintVitrine(); paintRecent();
+  if (window.Lunea3D && Lunea3D.page) Lunea3D.page(P);
 })();
 </script>
 </body>
