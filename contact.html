@@ -232,7 +232,11 @@ var CONTACT_SETTINGS = {
     fr = fr.charAt(0).toUpperCase() + fr.slice(1);
     return [l[0], fr.toLowerCase() === l[1].toLowerCase() ? fr : fr + " · " + l[1], fr];
   }).sort(function (a, b) { return a[2].localeCompare(b[2], "fr", { sensitivity: "base" }); });
-  sel.innerHTML = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === want ? " selected" : "") + ">" + l[1] + "</option>"; }).join("");
+  // les langues les plus connues d'abord, puis toutes les autres de A à Z
+  var TOP = ["fr", "en", "es", "ar", "zh-CN", "pt", "de", "it", "ru", "hi", "ja", "tr", "ko", "nl", "pl", "id", "vi", "uk", "fa", "bn", "ur", "sw"];
+  var opt = function (l) { return '<option value="' + l[0] + '"' + (l[0] === want ? " selected" : "") + ">" + l[1] + "</option>"; };
+  sel.innerHTML = '<optgroup label="Les plus connues">' + TOP.map(function (c) { return LANGS.filter(function (l) { return l[0] === c; })[0]; }).filter(Boolean).map(opt).join("") + "</optgroup>" +
+    '<optgroup label="Toutes les langues (A → Z)">' + LANGS.filter(function (l) { return TOP.indexOf(l[0]) === -1; }).map(opt).join("") + "</optgroup>";
   function gt() {
     if (ready) return ready;
     ready = new Promise(function (ok, ko) {
