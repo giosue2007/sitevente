@@ -48,3 +48,12 @@ de téléphone ne sont **jamais écrits** dans le site (le téléphone est affic
 Dans l'e-mail reçu, clique sur « Répondre » : tu réponds directement au visiteur.
 
 Même clé que pour les likes : `lunea-cle` (elle se règle dans les deux pages).
+
+## Nouveautés
+
+- **Vitrine 3D** et **fiches produit en 3D** : les flacons tournent tout seuls, on les fait tourner à la souris ou au doigt (Three.js).
+- **Vus récemment** : les derniers produits ouverts par le visiteur.
+- **Toutes les langues** : menu 🌐 avec plus de 120 langues (traduction automatique Google). Le choix est gardé.
+- **Mode clair / sombre** : bouton 🌙 / ☀️, le choix est gardé sur les deux pages.
+
+La 3D et les traductions ont besoin d'Internet.

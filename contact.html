@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lunéa — Nous écrire</title>
+<script>
+(function () { try { var t = JSON.parse(localStorage.getItem("lunea-theme") || "null"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap">
@@ -79,6 +82,16 @@ form.card { background: var(--surface); border: 1px solid var(--line); border-ra
 .done .big { font-size: 48px; }
 .done h2 { margin: 0; font-size: 36px; }
 .done p { margin: 0; color: var(--ink-soft); max-width: 40ch; }
+.tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.lang { display: inline-flex; align-items: center; gap: 4px; height: 40px; padding: 0 4px 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
+.lang select { border: 0; background: none; max-width: 120px; font-size: 13px; }
+.lang:focus-within { outline: 3px solid var(--clay); outline-offset: 2px; }
+.lang select:focus-visible { outline: none; }
+.tbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+#gt-hidden, .skiptranslate iframe, iframe.goog-te-banner-frame { display: none !important; }
+body { top: 0 !important; }
+#goog-gt-tt, .goog-tooltip { display: none !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
 footer { border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
 footer .wrap { padding-block: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); padding-block: 28px 48px; } .row2 { grid-template-columns: minmax(0, 1fr); } form.card { padding: 20px; } }
@@ -86,7 +99,8 @@ footer .wrap { padding-block: 18px; display: flex; justify-content: space-betwee
 
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="index.html">Lunéa<small>Paris</small></a><a class="back" href="index.html">← Retour aux produits</a></div></header>
+<header><div class="wrap"><a class="logo" href="index.html" translate="no">Lunéa<small>Paris</small></a><div class="tools"><span class="lang" translate="no"><label class="sr-only" for="lang">Langue</label><span aria-hidden="true">🌐</span><select id="lang" data-lang></select></span><button class="tbtn" type="button" data-theme-toggle aria-label="Passer en mode sombre"><span aria-hidden="true" data-theme-icon>🌙</span></button><a class="back" href="index.html">← Retour aux produits</a></div></div></header>
+<div id="gt-hidden" aria-hidden="true"></div>
 
 <div class="wrap">
 <main>
@@ -198,6 +212,38 @@ var CONTACT_SETTINGS = {
   });
   function show(kind, text) { status.className = "status " + kind; status.textContent = text; status.hidden = false; }
   function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+})();
+// ---------------------------------------------------------------- thème + langue (mêmes choix que la page des produits)
+(function () {
+  var root = document.documentElement, tbtn = document.querySelector("[data-theme-toggle]");
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function isDark() { var t = root.getAttribute("data-theme"); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+  function paint() { var d = isDark(); document.querySelector("[data-theme-icon]").textContent = d ? "☀️" : "🌙"; tbtn.setAttribute("aria-label", d ? "Passer en mode clair" : "Passer en mode sombre"); }
+  tbtn.addEventListener("click", function () { var n = isDark() ? "light" : "dark"; root.setAttribute("data-theme", n); save("lunea-theme", n); paint(); });
+  paint();
+  var LANGS = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["it", "Italiano"], ["de", "Deutsch"], ["pt", "Português"], ["nl", "Nederlands"], ["ar", "العربية"], ["zh-CN", "中文 (简体)"], ["zh-TW", "中文 (繁體)"], ["ja", "日本語"], ["ko", "한국어"], ["ru", "Русский"], ["uk", "Українська"], ["pl", "Polski"], ["tr", "Türkçe"], ["el", "Ελληνικά"], ["ro", "Română"], ["hi", "हिन्दी"], ["bn", "বাংলা"], ["ur", "اردو"], ["fa", "فارسی"], ["he", "עברית"], ["id", "Bahasa Indonesia"], ["ms", "Bahasa Melayu"], ["vi", "Tiếng Việt"], ["th", "ไทย"], ["tl", "Filipino"], ["sw", "Kiswahili"], ["am", "አማርኛ"], ["ha", "Hausa"], ["yo", "Yorùbá"], ["ig", "Igbo"], ["zu", "isiZulu"], ["xh", "isiXhosa"], ["af", "Afrikaans"], ["so", "Soomaali"], ["mg", "Malagasy"], ["wo", "Wolof"], ["ln", "Lingála"], ["rw", "Kinyarwanda"], ["ber", "Tamaziɣt"], ["sv", "Svenska"], ["da", "Dansk"], ["no", "Norsk"], ["fi", "Suomi"], ["is", "Íslenska"], ["et", "Eesti"], ["lv", "Latviešu"], ["lt", "Lietuvių"], ["cs", "Čeština"], ["sk", "Slovenčina"], ["sl", "Slovenščina"], ["hr", "Hrvatski"], ["sr", "Српски"], ["bs", "Bosanski"], ["mk", "Македонски"], ["bg", "Български"], ["sq", "Shqip"], ["hu", "Magyar"], ["ga", "Gaeilge"], ["cy", "Cymraeg"], ["gd", "Gàidhlig"], ["eu", "Euskara"], ["ca", "Català"], ["gl", "Galego"], ["co", "Corsu"], ["lb", "Lëtzebuergesch"], ["mt", "Malti"], ["be", "Беларуская"], ["ka", "ქართული"], ["hy", "Հայերեն"], ["az", "Azərbaycan"], ["kk", "Қазақ"], ["uz", "Oʻzbek"], ["ky", "Кыргызча"], ["tg", "Тоҷикӣ"], ["tk", "Türkmen"], ["mn", "Монгол"], ["ps", "پښتو"], ["ku", "Kurdî"], ["ckb", "کوردی"], ["ta", "தமிழ்"], ["te", "తెలుగు"], ["kn", "ಕನ್ನಡ"], ["ml", "മലയാളം"], ["mr", "मराठी"], ["gu", "ગુજરાતી"], ["pa", "ਪੰਜਾਬੀ"], ["ne", "नेपाली"], ["si", "සිංහල"], ["my", "မြန်မာ"], ["km", "ខ្មែរ"], ["lo", "ລາວ"], ["jw", "Basa Jawa"], ["su", "Basa Sunda"], ["ceb", "Cebuano"], ["haw", "ʻŌlelo Hawaiʻi"], ["mi", "Māori"], ["sm", "Samoa"], ["ht", "Kreyòl ayisyen"], ["eo", "Esperanto"], ["la", "Latina"], ["yi", "ייִדיש"], ["sd", "سنڌي"], ["ug", "ئۇيغۇرچە"], ["tt", "Татар"], ["or", "ଓଡ଼ିଆ"], ["as", "অসমীয়া"], ["qu", "Runasimi"], ["gn", "Avañe'ẽ"], ["ay", "Aymar aru"], ["ti", "ትግርኛ"], ["om", "Oromoo"], ["ny", "Chichewa"], ["sn", "chiShona"], ["st", "Sesotho"], ["ee", "Eʋegbe"], ["tw", "Twi"], ["bm", "Bamanankan"], ["kri", "Krio"], ["lg", "Luganda"]];
+  var sel = document.querySelector("[data-lang]"), want = load("lunea-lang", "fr"), ready = null;
+  sel.innerHTML = LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === want ? " selected" : "") + ">" + l[1] + "</option>"; }).join("");
+  function gt() {
+    if (ready) return ready;
+    ready = new Promise(function (ok, ko) {
+      window.luneaGT = function () {
+        try { new google.translate.TranslateElement({ pageLanguage: "fr", autoDisplay: false }, "gt-hidden"); } catch (e) { ko(e); return; }
+        var n = 0, t = setInterval(function () { var c = document.querySelector(".goog-te-combo"); if (c || ++n > 50) { clearInterval(t); c ? ok(c) : ko(); } }, 100);
+      };
+      var sc = document.createElement("script"); sc.src = "https://translate.google.com/translate_a/element.js?cb=luneaGT"; sc.onerror = ko; document.head.appendChild(sc);
+    });
+    return ready;
+  }
+  function setLang(code) {
+    save("lunea-lang", code);
+    root.setAttribute("lang", code); root.setAttribute("dir", ["ar", "he", "fa", "ur", "ps", "ckb", "sd", "ug", "yi"].indexOf(code) !== -1 ? "rtl" : "ltr");
+    if (code === "fr") { document.cookie = "googtrans=; path=/; max-age=0"; if (root.className.indexOf("translated-") !== -1) location.reload(); return; }
+    gt().then(function (c) { c.value = code; c.dispatchEvent(new Event("change")); }).catch(function () {});
+  }
+  sel.addEventListener("change", function () { setLang(sel.value); });
+  if (want !== "fr") setLang(want);
 })();
 </script>
 </body>
