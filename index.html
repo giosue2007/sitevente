@@ -258,6 +258,9 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
 .sheet-like[aria-pressed="true"] { border-color: var(--clay); color: var(--clay); }
 .sheet-like[aria-pressed="true"] svg { fill: var(--clay); }
 .sheet-like svg { stroke: currentColor; fill: none; }
+.write-us { align-self: center; text-decoration: none; font-weight: 600; font-size: 13px; padding: 0 14px; height: 36px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; margin-inline-end: 4px; }
+.write-us:hover { border-color: var(--ink-soft); }
+@media (max-width: 760px) { .write-us { padding: 0 10px; } .write-us span { display: none; } }
 .hello { border: 0; background: var(--surface-2); border-radius: 999px; padding: 0 12px; height: 34px; align-self: center; font-size: 13px; cursor: pointer; white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 520px) { .hello { display: none; } }
 
@@ -345,6 +348,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
     </form>
     <div class="actions">
       <button class="hello" type="button" data-name-change hidden></button>
+      <a class="write-us" href="contact.html" aria-label="Nous écrire">✉️<span> Nous écrire</span></a>
       <button class="icon-btn" type="button" aria-label="Mon compte"><svg aria-hidden="true"><use href="#i-user"/></svg></button>
       <button class="icon-btn" type="button" aria-label="Mes produits aimés"><svg aria-hidden="true"><use href="#i-heart"/></svg><span class="count" data-fav-count hidden>0</span></button>
       <button class="icon-btn" type="button" aria-label="Ouvrir le panier" data-cart-open aria-controls="cart"><svg aria-hidden="true"><use href="#i-bag"/></svg><span class="count" data-cart-count hidden>0</span></button>
@@ -507,7 +511,7 @@ dialog.sheet::backdrop { background: rgba(20,15,10,.5); }
     <div><a class="logo" href="#accueil">Lunéa<small>Paris</small></a><p>Maison imaginaire de soins visage, capillaires et cosmétiques. Site de démonstration : aucune vente réelle.</p></div>
     <div><h3>Boutique</h3><ul><li><a href="#catalogue">Femme</a></li><li><a href="#catalogue">Homme</a></li><li><a href="#catalogue">Soin visage</a></li><li><a href="#catalogue">Capillaire</a></li><li><a href="#catalogue">Corps</a></li><li><a href="#catalogue">Maquillage</a></li><li><a href="#catalogue">Barbe & rasage</a></li></ul></div>
     <div><h3>Disponibilités</h3><ul><li><a href="#catalogue">État du stock</a></li><li><a href="#catalogue">Précommandes</a></li><li><a href="#catalogue">Alertes de retour</a></li><li><a href="#catalogue">Click & collect</a></li></ul></div>
-    <div><h3>Aide</h3><ul><li><a href="#accueil">Livraison & retours</a></li><li><a href="#accueil">Suivi de commande</a></li><li><a href="#accueil">FAQ</a></li><li><a href="#accueil">Contact</a></li></ul></div>
+    <div><h3>Aide</h3><ul><li><a href="#accueil">Livraison & retours</a></li><li><a href="#accueil">Suivi de commande</a></li><li><a href="#accueil">FAQ</a></li><li><a href="contact.html">Nous écrire</a></li></ul></div>
     <div><h3>La maison</h3><ul><li><a href="#accueil">Notre histoire</a></li><li><a href="#accueil">Ingrédients</a></li><li><a href="#accueil">Mentions légales</a></li><li><a href="#accueil">CGV</a></li></ul></div>
   </div>
   <div class="wrap foot-bottom"><span>© 2026 Lunéa — marque fictive, site de démonstration.</span><span>Paiement sécurisé · CB · Visa · Mastercard (démo)</span></div>
@@ -851,7 +855,8 @@ var LIKE_SETTINGS = {
           (alerts[p.id + fi] ? '<p style="color:var(--ok);font-weight:600">Alerte activée ✓ (démo)</p>' : "") + "</form>") +
       '<div class="tabs" role="tablist">' + tabs.map(function (t, i) { return '<button type="button" role="tab" id="tab' + i + '" aria-controls="tp" aria-selected="' + (i === tab) + '" tabindex="' + (i === tab ? 0 : -1) + '" data-tab="' + i + '">' + t[0] + "</button>"; }).join("") + "</div>" +
       '<div class="tabpanel" role="tabpanel" id="tp" aria-labelledby="tab' + tab + '">' + esc(tabs[tab][1]) + "</div>" +
-      '<div class="instore"><b style="color:var(--ink)">Disponibilité en boutique</b>' + stores + "</div></div></div>";
+      '<div class="instore"><b style="color:var(--ink)">Disponibilité en boutique</b>' + stores + "</div>" +
+      '<a class="btn" href="contact.html?produit=' + encodeURIComponent(p.name) + '">✉️ Poser une question sur ce produit</a></div></div>';
   }
   sheet.addEventListener("click", function (e) {
     if (e.target === sheet) return closeSheet();

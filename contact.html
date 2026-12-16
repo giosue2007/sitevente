@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lunéa — Nous écrire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Lunéa — page « Nous écrire ». Le message part par e-mail (Web3Forms) :
+   ni l'adresse e-mail ni le numéro de téléphone de la propriétaire ne sont écrits dans la page. */
+:root {
+  --bg: #faf7f2; --surface: #ffffff; --surface-2: #f3eee6; --ink: #1d1b18; --ink-soft: #625b52;
+  --line: #e6dfd3; --brand: #2f4a3d; --brand-ink: #ffffff; --clay: #b9785a;
+  --ok: #2e6b3f; --ok-bg: #e3f0e5; --out: #9b2c2c; --out-bg: #f8e1df;
+  --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif; --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12110f; --surface: #1b1a17; --surface-2: #24221e; --ink: #f3efe8; --ink-soft: #b3aa9d;
+  --line: #34302a; --brand: #a9c9b5; --brand-ink: #10160f; --clay: #d9a184;
+  --ok: #8fd1a0; --ok-bg: #1c2e21; --out: #f19b93; --out-bg: #3a1d1b; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12110f; --surface: #1b1a17; --surface-2: #24221e; --ink: #f3efe8; --ink-soft: #b3aa9d;
+  --line: #34302a; --brand: #a9c9b5; --brand-ink: #10160f; --clay: #d9a184;
+  --ok: #8fd1a0; --ok-bg: #1c2e21; --out: #f19b93; --out-bg: #3a1d1b; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2 { font-family: var(--serif); font-weight: 600; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.eyebrow { font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--clay); }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; flex-wrap: wrap; }
+.logo { display: flex; align-items: baseline; text-decoration: none; font: 600 30px/1 var(--serif); letter-spacing: .04em; }
+.logo small { font: 600 9px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--clay); margin-inline-start: 8px; }
+.back { text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+main { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 40px; padding-block: 48px 64px; align-items: start; }
+.intro h1 { font-size: clamp(40px, 6vw, 64px); line-height: 1; margin: 14px 0 16px; }
+.intro h1 em { color: var(--brand); }
+.intro p { color: var(--ink-soft); max-width: 44ch; }
+.facts { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 12px; }
+.facts li { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
+.facts .ico { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 18px; flex: none; }
+.facts b { display: block; font-size: 14px; }
+.facts span { font-size: 13px; color: var(--ink-soft); }
+.masked { font-family: ui-monospace, Menlo, monospace; letter-spacing: .08em; }
+form.card { background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 28px; display: grid; gap: 16px; box-shadow: 0 1px 2px rgba(40,30,20,.05), 0 12px 32px rgba(40,30,20,.08); }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field label { font-weight: 600; font-size: 14px; }
+.field small { color: var(--ink-soft); font-size: 12px; }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+.field textarea { min-height: 150px; resize: vertical; }
+.field [aria-invalid="true"] { border-color: var(--out); }
+.err { color: var(--out); font-size: 13px; font-weight: 600; }
+.topics { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.topics legend { font-weight: 600; font-size: 14px; margin-bottom: 8px; padding: 0; }
+.topics label { cursor: pointer; }
+.topics input { position: absolute; opacity: 0; }
+.topics span { display: inline-block; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 14px; }
+.topics input:checked + span { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.topics input:focus-visible + span { outline: 3px solid var(--clay); outline-offset: 2px; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; color: var(--ink-soft); }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--brand); flex: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px; border-radius: 999px; border: 1px solid var(--brand); background: var(--brand); color: var(--brand-ink); font-weight: 600; cursor: pointer; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.hp { position: absolute; left: -9999px; }
+.status { padding: 14px 16px; border-radius: 14px; font-weight: 600; }
+.status.ok { background: var(--ok-bg); color: var(--ok); }
+.status.bad { background: var(--out-bg); color: var(--out); }
+.done { text-align: center; padding: 40px 20px; display: grid; gap: 12px; justify-items: center; }
+.done .big { font-size: 48px; }
+.done h2 { margin: 0; font-size: 36px; }
+.done p { margin: 0; color: var(--ink-soft); max-width: 40ch; }
+footer { border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 13px; }
+footer .wrap { padding-block: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); padding-block: 28px 48px; } .row2 { grid-template-columns: minmax(0, 1fr); } form.card { padding: 20px; } }
+</style>
+
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html">Lunéa<small>Paris</small></a><a class="back" href="index.html">← Retour aux produits</a></div></header>
+
+<div class="wrap">
+<main>
+  <section class="intro" aria-labelledby="t">
+    <span class="eyebrow">Une question ? Un conseil ?</span>
+    <h1 id="t">Écris-<em>nous</em>.</h1>
+    <p>Un doute sur un soin, une disponibilité, un conseil pour ta peau ou tes cheveux : laisse ton message, on te répond par e-mail.</p>
+    <ul class="facts">
+      <li><span class="ico" aria-hidden="true">✉️</span><div><b>Réponse par e-mail</b><span>En général sous 24 h, du lundi au samedi.</span></div></li>
+      <li><span class="ico" aria-hidden="true">📵</span><div><b>Téléphone : <span class="masked" aria-label="numéro masqué">•• •• •• •• ••</span></b><span>Numéro masqué : pour nous joindre, utilise le formulaire.</span></div></li>
+      <li><span class="ico" aria-hidden="true">🔒</span><div><b>Tes données restent privées</b><span>Ton message sert seulement à te répondre.</span></div></li>
+    </ul>
+  </section>
+
+  <form class="card" data-form novalidate aria-labelledby="ft">
+    <h2 id="ft" class="sr-only">Formulaire de contact</h2>
+    <div class="row2">
+      <div class="field"><label for="name">Prénom</label><input id="name" name="name" autocomplete="given-name" maxlength="40" required><span class="err" data-err="name" hidden></span></div>
+      <div class="field"><label for="email">Ton e-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" required><small>Pour que l'on puisse te répondre.</small><span class="err" data-err="email" hidden></span></div>
+    </div>
+    <fieldset class="topics"><legend>Sujet</legend>
+      <label><input type="radio" name="topic" value="Conseil beauté" checked><span>Conseil beauté</span></label>
+      <label><input type="radio" name="topic" value="Disponibilité d'un produit"><span>Disponibilité</span></label>
+      <label><input type="radio" name="topic" value="Commande"><span>Commande</span></label>
+      <label><input type="radio" name="topic" value="Autre"><span>Autre</span></label>
+    </fieldset>
+    <div class="field"><label for="product">Produit concerné <small>(facultatif)</small></label>
+      <select id="product" name="product"><option value="">— Aucun en particulier —</option></select></div>
+    <div class="field"><label for="msg">Ton message</label><textarea id="msg" name="message" maxlength="2000" required></textarea><small data-count>0 / 2000</small><span class="err" data-err="message" hidden></span></div>
+    <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="check"><input type="checkbox" name="ok" required> <span>J'accepte que Lunéa utilise mon prénom et mon e-mail pour me répondre.</span></label>
+    <span class="err" data-err="ok" hidden></span>
+    <button class="btn" type="submit">✉️ Envoyer mon message</button>
+    <p class="status" data-status role="status" hidden></p>
+  </form>
+</main>
+</div>
+
+<footer><div class="wrap"><span>© 2026 Lunéa — marque fictive, site de démonstration.</span><a href="index.html">Retour aux produits</a></div></footer>
+
+<script>
+// ================================================================== RÉGLAGE DE L'E-MAIL
+// Les messages arrivent dans ta boîte e-mail grâce à Web3Forms (gratuit).
+// Ta clé cache ton adresse : elle n'est jamais écrite dans la page. Commande : lunea-cle
+var CONTACT_SETTINGS = {
+  web3formsKey: ""                      // ta clé Web3Forms (reçue par e-mail sur web3forms.com)
+};
+
+(function () {
+  "use strict";
+  var PRODUCTS = ["Sérum Éclat Vitamine C", "Crème Hydratation 72 h", "Gel Nettoyant Purifiant", "Fluide Protecteur SPF 50", "Baume de Nuit Rétinal",
+    "Shampoing Douceur Avoine", "Masque Boucles Karité", "Huile Sublimatrice 3 Fleurs", "Spray Thermo-Protecteur", "Lait Corps Fleur d'Oranger",
+    "Gommage Sucre & Monoï", "Rouge à Lèvres Satin — Terracotta", "Fond de Teint Seconde Peau", "Mascara Volume Végétal",
+    "Huile à Barbe Cèdre & Argan", "Gel de Rasage Transparent", "Baume Après-Rasage Apaisant", "Gel Hydratant Énergisant Homme",
+    "Shampoing Fortifiant 2-en-1", "Pâte Coiffante Mate", "Déodorant Minéral 48 h"];
+  var form = document.querySelector("[data-form]"), sel = document.getElementById("product"), status = document.querySelector("[data-status]");
+  PRODUCTS.forEach(function (n) { var o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
+
+  // arrivée depuis une fiche produit : contact.html?produit=…&prenom=…
+  var q = new URLSearchParams(location.search), pre = q.get("produit"), who = q.get("prenom");
+  if (pre && PRODUCTS.indexOf(pre) !== -1) { sel.value = pre; form.querySelector('input[value="Disponibilité d\'un produit"]').checked = true; }
+  try { who = who || JSON.parse(localStorage.getItem("lunea-name") || '""'); } catch (e) {}
+  if (who) document.getElementById("name").value = String(who).slice(0, 40);
+
+  var msg = document.getElementById("msg"), count = document.querySelector("[data-count]");
+  msg.addEventListener("input", function () { count.textContent = msg.value.length + " / 2000"; });
+
+  function err(name, text) {
+    var box = form.querySelector('[data-err="' + name + '"]'), input = form.elements[name];
+    box.textContent = text || ""; box.hidden = !text;
+    if (input && input.setAttribute) input.setAttribute("aria-invalid", text ? "true" : "false");
+    return !text;
+  }
+  function check() {
+    var ok = true, f = form.elements;
+    ok = err("name", f.name.value.trim() ? "" : "Écris ton prénom.") && ok;
+    ok = err("email", /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(f.email.value.trim()) ? "" : "Écris une adresse e-mail valide.") && ok;
+    ok = err("message", f.message.value.trim().length >= 5 ? "" : "Écris ton message (5 caractères minimum).") && ok;
+    ok = err("ok", f.ok.checked ? "" : "Coche la case pour accepter.") && ok;
+    return ok;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!check()) { var first = form.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
+    if (form.elements.botcheck.checked) return;                    // robot
+    if (!CONTACT_SETTINGS.web3formsKey) { show("bad", "L'envoi n'est pas encore activé : la clé e-mail n'est pas réglée (commande lunea-cle)."); return; }
+    var f = form.elements, button = form.querySelector("button[type=submit]");
+    var topic = form.querySelector('input[name="topic"]:checked').value;
+    var body = {
+      access_key: CONTACT_SETTINGS.web3formsKey,
+      subject: "✉️ " + f.name.value.trim() + " t'écrit sur Lunéa — " + topic,
+      from_name: "Site Lunéa",
+      name: f.name.value.trim(),
+      email: f.email.value.trim(),                                   // « Répondre » répond directement au visiteur
+      sujet: topic,
+      produit: f.product.value || "—",
+      message: f.message.value.trim(),
+      botcheck: false
+    };
+    button.disabled = true; button.textContent = "Envoi…";
+    fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return r.ok && d.success !== false; }); })
+      .catch(function () { return false; })
+      .then(function (ok) {
+        button.disabled = false; button.textContent = "✉️ Envoyer mon message";
+        if (!ok) { show("bad", "Oups, le message n'est pas parti. Vérifie ta connexion et réessaie."); return; }
+        form.innerHTML = '<div class="done" role="status"><span class="big" aria-hidden="true">💌</span><h2>Merci ' + escapeHtml(body.name) + ' !</h2><p>Ton message est bien parti. On te répond par e-mail à <b>' + escapeHtml(body.email) + "</b>.</p><a class=\"btn\" href=\"index.html\">Retour aux produits</a></div>";
+      });
+  });
+  function show(kind, text) { status.className = "status " + kind; status.textContent = text; status.hidden = false; }
+  function escapeHtml(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+})();
+</script>
+</body>
+</html>

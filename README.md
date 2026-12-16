@@ -7,7 +7,7 @@ centré sur la **disponibilité** : le stock de chaque produit est visible par f
 
 ## Ouvrir le site
 
-C'est une seule page : `index.html` (HTML + CSS + JavaScript, sans installation).
+Deux pages : `index.html` (les produits) et `contact.html` (« Nous écrire »). HTML + CSS + JavaScript, sans installation.
 
 - Double-clique sur `index.html`, **ou**
 - dans Ubuntu (WSL) : `lunea`
@@ -39,3 +39,12 @@ Quand un visiteur clique sur ♥, il écrit son prénom une fois, puis tu reçoi
 
 Les réglages sont en haut du script, dans `LIKE_SETTINGS`.
 Un même visiteur ne t'envoie qu'un message par produit.
+
+## « Nous écrire » : les messages arrivent par e-mail
+
+La page `contact.html` (bouton « ✉️ Nous écrire », et « Poser une question » dans chaque fiche)
+envoie le message du visiteur **sur ton e-mail** via Web3Forms. Ton adresse e-mail et ton numéro
+de téléphone ne sont **jamais écrits** dans le site (le téléphone est affiché masqué).
+Dans l'e-mail reçu, clique sur « Répondre » : tu réponds directement au visiteur.
+
+Même clé que pour les likes : `lunea-cle` (elle se règle dans les deux pages).
