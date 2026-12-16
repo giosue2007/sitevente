@@ -155,6 +155,7 @@ footer .wrap { padding-block: 18px; display: flex; justify-content: space-betwee
 
 <footer><div class="wrap"><span>© 2026 Lunéa — marque fictive, site de démonstration.</span><a href="index.html">Retour aux produits</a></div></footer>
 
+<script src="produits.js"></script>
 <script>
 // ================================================================== RÉGLAGE DE L'E-MAIL
 // Les messages arrivent dans ta boîte e-mail grâce à Web3Forms (gratuit).
@@ -165,11 +166,13 @@ var CONTACT_SETTINGS = {
 
 (function () {
   "use strict";
-  var PRODUCTS = ["Sérum Éclat Vitamine C", "Crème Hydratation 72 h", "Gel Nettoyant Purifiant", "Fluide Protecteur SPF 50", "Baume de Nuit Rétinal",
+  var PRODUCTS_DEFAULT = ["Sérum Éclat Vitamine C", "Crème Hydratation 72 h", "Gel Nettoyant Purifiant", "Fluide Protecteur SPF 50", "Baume de Nuit Rétinal",
     "Shampoing Douceur Avoine", "Masque Boucles Karité", "Huile Sublimatrice 3 Fleurs", "Spray Thermo-Protecteur", "Lait Corps Fleur d'Oranger",
     "Gommage Sucre & Monoï", "Rouge à Lèvres Satin — Terracotta", "Fond de Teint Seconde Peau", "Mascara Volume Végétal",
     "Huile à Barbe Cèdre & Argan", "Gel de Rasage Transparent", "Baume Après-Rasage Apaisant", "Gel Hydratant Énergisant Homme",
     "Shampoing Fortifiant 2-en-1", "Pâte Coiffante Mate", "Déodorant Minéral 48 h"];
+  var D = window.LUNEA_DATA && Array.isArray(LUNEA_DATA.products) ? LUNEA_DATA.products.filter(function (p) { return !p.hidden; }).map(function (p) { return String(p.name); }) : [];
+  var PRODUCTS = (D.length ? D : PRODUCTS_DEFAULT).slice().sort(function (a, b) { return a.localeCompare(b, "fr"); });
   var form = document.querySelector("[data-form]"), sel = document.getElementById("product"), status = document.querySelector("[data-status]");
   PRODUCTS.forEach(function (n) { var o = document.createElement("option"); o.value = o.textContent = n; sel.appendChild(o); });
 

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lunéa — Espace propriétaire</title>
+<meta name="robots" content="noindex">
+<script>
+(function () { try { var t = JSON.parse(localStorage.getItem("lunea-theme") || "null"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Lunéa — Espace propriétaire : changer les produits, les prix et le stock sans toucher au code.
+   Le mot de passe n'est jamais écrit ici : seulement son empreinte (SHA-256), réglée avec la commande lunea-mdp. */
+:root {
+  --bg: #f6f3ee; --surface: #ffffff; --surface-2: #f0ebe3; --ink: #1d1b18; --ink-soft: #625b52;
+  --line: #e2dacd; --brand: #2f4a3d; --brand-ink: #ffffff; --clay: #b9785a; --warn-bg: #fbefd2; --warn: #6b4500;
+  --ok: #2e6b3f; --ok-bg: #e3f0e5; --low: #8a5a00; --low-bg: #fbefd2; --out: #9b2c2c; --out-bg: #f8e1df; --pre: #3f4f8f; --pre-bg: #e4e8f7;
+  --serif: "Cormorant Garamond", Georgia, serif; --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12110f; --surface: #1b1a17; --surface-2: #24221e; --ink: #f3efe8; --ink-soft: #b3aa9d; --line: #34302a;
+  --brand: #a9c9b5; --brand-ink: #10160f; --clay: #d9a184; --warn-bg: #33290f; --warn: #f2c46b;
+  --ok: #8fd1a0; --ok-bg: #1c2e21; --low: #f2c46b; --low-bg: #33290f; --out: #f19b93; --out-bg: #3a1d1b; --pre: #aab8f2; --pre-bg: #1f2440; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12110f; --surface: #1b1a17; --surface-2: #24221e; --ink: #f3efe8; --ink-soft: #b3aa9d; --line: #34302a;
+  --brand: #a9c9b5; --brand-ink: #10160f; --clay: #d9a184; --warn-bg: #33290f; --warn: #f2c46b;
+  --ok: #8fd1a0; --ok-bg: #1c2e21; --low: #f2c46b; --low-bg: #33290f; --out: #f19b93; --out-bg: #3a1d1b; --pre: #aab8f2; --pre-bg: #1f2440; color-scheme: dark }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); }
+h1, h2 { font-family: var(--serif); font-weight: 600; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid var(--clay); outline-offset: 2px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(18px, env(safe-area-inset-left, 0px)); padding-right: max(18px, env(safe-area-inset-right, 0px)); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 600; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--ink-soft); }
+.btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.btn.danger { color: var(--out); }
+.btn.small { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.eyebrow { font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .16em; color: var(--clay); }
+.stock { display: inline-flex; align-items: center; gap: 5px; font: 600 11px/1 var(--sans); padding: 5px 8px; border-radius: 999px; white-space: nowrap; }
+.stock::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.stock.ok { color: var(--ok); background: var(--ok-bg); } .stock.low { color: var(--low); background: var(--low-bg); }
+.stock.out { color: var(--out); background: var(--out-bg); } .stock.pre { color: var(--pre); background: var(--pre-bg); }
+
+/* connexion */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+.login form { width: min(420px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: 32px; display: grid; gap: 12px; box-shadow: 0 20px 60px rgba(40,30,20,.12); }
+.login h1 { font-size: 38px; }
+.login p { margin: 0; color: var(--ink-soft); }
+.login input { height: 48px; border: 1px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--bg); }
+.login .err { color: var(--out); font-weight: 600; }
+.note { padding: 12px 14px; border-radius: 12px; background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.note code { font-weight: 700; }
+
+/* tableau de bord */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+header.top .wrap { display: flex; align-items: center; gap: 12px; padding-block: 12px; flex-wrap: wrap; }
+.logo { font: 600 26px/1 var(--serif); text-decoration: none; color: inherit; }
+.logo small { font: 600 10px var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--clay); margin-inline-start: 8px; }
+.spacer { flex: 1; }
+.dirty { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 700; font-size: 12px; }
+main { padding-block: 24px 60px; display: grid; gap: 20px; }
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: grid; gap: 6px; }
+.kpi b { font: 600 30px/1 var(--serif); }
+.kpi span { color: var(--ink-soft); font-size: 12px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tools input, .tools select { height: 40px; border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; background: var(--surface); }
+.tools input { flex: 1 1 220px; min-width: 0; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); position: relative; }
+table { width: 100%; border-collapse: collapse; min-width: 900px; }
+th, td { text-align: start; padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+thead th { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); background: var(--surface-2); position: sticky; top: 0; }
+tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+tr.is-hidden { opacity: .5; }
+.pname { display: flex; gap: 10px; align-items: center; }
+.swatch { width: 30px; height: 38px; border-radius: 8px 8px 6px 6px; flex: none; box-shadow: inset 0 -8px 0 rgba(0,0,0,.12); }
+.pname b { display: block; font-size: 14px; }
+.pname span { font-size: 12px; color: var(--ink-soft); }
+.fmt { display: grid; grid-template-columns: 70px 92px 132px auto; gap: 6px; align-items: center; margin-bottom: 6px; }
+.fmt:last-child { margin-bottom: 0; }
+.fmt .size { font-weight: 600; font-size: 13px; }
+.fmt input { width: 100%; height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; background: var(--bg); text-align: end; }
+.step { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.step button { width: 32px; height: 30px; border: 0; background: none; cursor: pointer; font-size: 16px; }
+.step input { border: 0; border-radius: 0; height: 30px; text-align: center; padding: 0; min-width: 0; }
+.row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty { padding: 30px; text-align: center; color: var(--ink-soft); }
+
+/* fenêtres */
+dialog { border: 0; padding: 0; border-radius: 22px; width: min(860px, calc(100% - 24px)); max-height: calc(100vh - 24px); background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+dialog::backdrop { background: rgba(20,15,10,.5); }
+.dlg { display: grid; gap: 14px; padding: 24px; }
+.dlg h2 { font-size: 30px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.field { display: grid; gap: 5px; min-width: 0; align-content: start; }
+.field label { font-weight: 600; font-size: 13px; }
+.field small { color: var(--ink-soft); font-size: 12px; }
+.field input, .field select, .field textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--bg); }
+.field textarea { min-height: 70px; resize: vertical; }
+.field input[type=color] { height: 40px; padding: 3px; }
+.formats { display: grid; gap: 8px; }
+.frow { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr 1.2fr auto; gap: 8px; align-items: end; padding: 10px; border: 1px dashed var(--line); border-radius: 12px; }
+.dlg-foot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; position: sticky; bottom: 0; background: var(--surface); padding-top: 10px; }
+.preview { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface-2); }
+.preview .swatch { width: 44px; height: 58px; }
+textarea.code { width: 100%; height: 220px; font: 12px/1.45 ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--bg); }
+.steps { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; }
+.steps code { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 60; background: var(--ink); color: var(--bg); padding: 11px 16px; border-radius: 12px; font-weight: 600; max-width: calc(100% - 32px); }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid3 { grid-template-columns: minmax(0, 1fr); } .frow { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .grid2 { grid-template-columns: minmax(0, 1fr); } header.top { position: static; } }
+</style>
+
+</head>
+<body>
+<!-- Connexion -->
+<div class="login" data-login>
+  <form data-login-form>
+    <span class="eyebrow">Lunéa · réservé à la propriétaire</span>
+    <h1>Espace propriétaire</h1>
+    <p>Change tes produits, tes prix et ton stock, sans toucher au code.</p>
+    <p class="note" data-no-pass hidden>Aucun mot de passe n'est encore créé. Dans Ubuntu, tape <code>lunea-mdp</code> pour le créer, puis recharge cette page.</p>
+    <label for="pw" style="font-weight:600">Mot de passe</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" data-login-err role="alert" hidden>Mot de passe incorrect.</p>
+    <button class="btn primary" type="submit">Entrer</button>
+    <a href="index.html" style="color:var(--ink-soft);font-size:13px">← Retour au site</a>
+  </form>
+</div>
+
+<!-- Tableau de bord -->
+<div data-app hidden>
+  <header class="top"><div class="wrap">
+    <a class="logo" href="index.html">Lunéa<small>Espace propriétaire</small></a>
+    <span class="dirty" data-dirty hidden>● Changements non enregistrés</span>
+    <span class="spacer"></span>
+    <button class="btn" type="button" data-undo>↺ Annuler mes changements</button>
+    <button class="btn primary" type="button" data-save>💾 Enregistrer</button>
+    <button class="btn" type="button" data-logout>Se déconnecter</button>
+  </div></header>
+  <main class="wrap">
+    <div>
+      <span class="eyebrow">Tableau de bord</span>
+      <h1 style="font-size:40px">Mes produits</h1>
+    </div>
+    <div class="kpis" data-kpis></div>
+    <div class="tools">
+      <label class="sr-only" for="search">Rechercher</label><input id="search" type="search" placeholder="Rechercher un produit…" data-search>
+      <label class="sr-only" for="fcat">Univers</label><select id="fcat" data-fcat></select>
+      <label class="sr-only" for="fstock">Stock</label><select id="fstock" data-fstock>
+        <option value="">Tous les stocks</option><option value="ok">En stock</option><option value="low">Stock faible</option><option value="pre">Précommande</option><option value="out">Rupture</option>
+      </select>
+      <button class="btn primary" type="button" data-add>＋ Ajouter un produit</button>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Liste des produits">
+      <table>
+        <caption class="sr-only">Produits, formats, prix et stock</caption>
+        <thead><tr><th scope="col">Produit</th><th scope="col">Univers · Pour</th><th scope="col">Formats : prix (€) et stock</th><th scope="col">État</th><th scope="col">Actions</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+    <p style="color:var(--ink-soft);margin:0">Les changements restent dans ce navigateur jusqu'à ce que tu cliques sur <b>💾 Enregistrer</b>.</p>
+  </main>
+</div>
+
+<!-- Modifier / ajouter un produit -->
+<dialog data-editor aria-labelledby="ed-title"><form class="dlg" data-editor-form novalidate></form></dialog>
+
+<!-- Enregistrer -->
+<dialog data-saver aria-labelledby="sv-title"><div class="dlg">
+  <h2 id="sv-title">Enregistrer mes changements</h2>
+  <ol class="steps">
+    <li>Clique sur <b>⬇️ Télécharger produits.js</b> : le fichier va dans tes <b>Téléchargements</b>.</li>
+    <li>Dans Ubuntu, tape <code>lunea-produits</code> : il remplace le catalogue du site et l'envoie sur GitHub.</li>
+    <li>Recharge ton site : tes produits sont à jour.</li>
+  </ol>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" data-download>⬇️ Télécharger produits.js</button><button class="btn" type="button" data-copy-code>📋 Copier le code</button></div>
+  <details><summary style="cursor:pointer;color:var(--ink-soft)">Voir le code du fichier</summary><textarea class="code" data-code readonly aria-label="Code de produits.js"></textarea></details>
+  <div class="dlg-foot"><button class="btn" type="button" data-close>Fermer</button></div>
+</div></dialog>
+
+<!-- Confirmation -->
+<dialog data-confirm aria-labelledby="cf-title" style="width:min(420px, calc(100% - 24px))"><div class="dlg">
+  <h2 id="cf-title" style="font-size:26px" data-cf-text></h2>
+  <div class="dlg-foot"><button class="btn" type="button" data-cf-no>Annuler</button><button class="btn primary" type="button" data-cf-yes>Oui</button></div>
+</div></dialog>
+
+<p class="toast" data-toast role="status" hidden></p>
+
+<script src="produits.js"></script>
+<script>
+// ================================================================== MOT DE PASSE
+// Seulement l'empreinte SHA-256 de « lunea: » + mot de passe. Pour le créer ou le changer : lunea-mdp
+var OWNER = {
+  passHash: ""
+};
+
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  function load(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  // ---------------------------------------------------------------- SHA-256 (works even without crypto.subtle)
+  function sha256(str) {
+    var ascii = unescape(encodeURIComponent(str));
+    function rr(v, n) { return (v >>> n) | (v << (32 - n)); }
+    var maxWord = Math.pow(2, 32), i, j, result = "", words = [], bitLen = ascii.length * 8, hash = [], k = [], pc = 0, comp = {};
+    for (var cand = 2; pc < 64; cand++) {
+      if (!comp[cand]) { for (i = 0; i < 313; i += cand) comp[i] = cand; hash[pc] = (Math.pow(cand, .5) * maxWord) | 0; k[pc++] = (Math.pow(cand, 1 / 3) * maxWord) | 0; }
+    }
+    ascii += "\x80";
+    while (ascii.length % 64 - 56) ascii += "\x00";
+    for (i = 0; i < ascii.length; i++) { j = ascii.charCodeAt(i); words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+    words[words.length] = (bitLen / maxWord) | 0;
+    words[words.length] = bitLen;
+    for (j = 0; j < words.length;) {
+      var w = words.slice(j, j += 16), old = hash;
+      hash = hash.slice(0, 8);
+      for (i = 0; i < 64; i++) {
+        var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
+        var t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+          (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+        var t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+        hash = [(t1 + t2) | 0].concat(hash);
+        hash[4] = (hash[4] + t1) | 0;
+      }
+      for (i = 0; i < 8; i++) hash[i] = (hash[i] + old[i]) | 0;
+    }
+    for (i = 0; i < 8; i++) for (j = 3; j + 1; j--) { var by = (hash[i] >> (j * 8)) & 255; result += (by < 16 ? "0" : "") + by.toString(16); }
+    return result;
+  }
+
+
+  // ---------------------------------------------------------------- login
+  if (!OWNER.passHash) $("[data-no-pass]").hidden = false;
+  function enter() { $("[data-login]").hidden = true; $("[data-app]").hidden = false; boot(); }
+  try { if (OWNER.passHash && sessionStorage.getItem("lunea-owner") === OWNER.passHash) { enter(); } } catch (e) {}
+  $("[data-login-form]").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var ok = OWNER.passHash && sha256("lunea:" + $("#pw").value) === OWNER.passHash;
+    $("#pw").value = "";
+    if (!ok) { $("[data-login-err]").hidden = false; $("#pw").focus(); return; }
+    try { sessionStorage.setItem("lunea-owner", OWNER.passHash); } catch (err) {}
+    enter();
+  });
+  $("[data-logout]").addEventListener("click", function () { try { sessionStorage.removeItem("lunea-owner"); } catch (e) {} location.reload(); });
+
+  // ---------------------------------------------------------------- data
+  var CATS = { barbe: "Barbe & rasage", capillaire: "Capillaire", corps: "Corps", maquillage: "Maquillage", visage: "Soin visage" };
+  var GENDERS = { femme: "Femme", homme: "Homme", mixte: "Mixte" };
+  var SHAPES = { bottle: "Flacon", pump: "Flacon pompe", dropper: "Compte-gouttes", jar: "Pot", tube: "Tube", spray: "Spray", lipstick: "Rouge à lèvres", mascara: "Mascara" };
+  var ORIGINAL = JSON.parse(JSON.stringify(window.LUNEA_DATA || { products: [], stores: [] }));
+  var data, dirty;
+  function boot() {
+    var draft = load("lunea-admin-draft", null);
+    if (draft && JSON.stringify(draft) === JSON.stringify(ORIGINAL)) { draft = null; try { localStorage.removeItem("lunea-admin-draft"); } catch (e) {} }
+    data = draft && draft.products ? draft : JSON.parse(JSON.stringify(ORIGINAL));
+    dirty = !!draft;
+    $("[data-fcat]").innerHTML = '<option value="">Tous les univers</option>' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '">' + CATS[k] + "</option>"; }).join("");
+    render();
+  }
+  function changed() { dirty = true; save("lunea-admin-draft", data); paintDirty(); paintKpis(); }
+  function paintDirty() { $("[data-dirty]").hidden = !dirty; }
+  function fstate(f) { return f.pre ? "pre" : !(+f.stock) ? "out" : +f.stock <= 6 ? "low" : "ok"; }
+  function pstate(p) { var order = ["ok", "low", "pre", "out"], best = "out"; (p.formats || []).forEach(function (f) { var s = fstate(f); if (order.indexOf(s) < order.indexOf(best)) best = s; }); return best; }
+  var LABEL = { ok: "En stock", low: "Stock faible", pre: "Précommande", out: "Rupture" };
+
+  function paintKpis() {
+    var c = { ok: 0, low: 0, pre: 0, out: 0 }, shown = data.products.filter(function (p) { return !p.hidden; });
+    shown.forEach(function (p) { c[pstate(p)]++; });
+    $("[data-kpis]").innerHTML = '<div class="kpi"><span>Produits en ligne</span><b>' + shown.length + "</b><span>" + (data.products.length - shown.length) + " masqué(s)</span></div>" +
+      ["ok", "low", "pre", "out"].map(function (k) { return '<div class="kpi"><span class="stock ' + k + '">' + LABEL[k] + "</span><b>" + c[k] + "</b></div>"; }).join("");
+  }
+  function render() {
+    paintDirty(); paintKpis();
+    var q = $("[data-search]").value.trim().toLowerCase(), fc = $("[data-fcat]").value, fs = $("[data-fstock]").value;
+    var list = data.products.map(function (p, i) { return [p, i]; }).filter(function (x) {
+      var p = x[0]; return (!q || p.name.toLowerCase().indexOf(q) !== -1) && (!fc || p.cat === fc) && (!fs || pstate(p) === fs);
+    }).sort(function (a, b) { return a[0].name.localeCompare(b[0].name, "fr"); });
+    $("[data-rows]").innerHTML = list.length ? list.map(function (x) {
+      var p = x[0], i = x[1], s = pstate(p);
+      var fmts = (p.formats || []).map(function (f, k) {
+        return '<div class="fmt"><span class="size">' + esc(f.size || "—") + '</span>' +
+          '<label class="sr-only" for="pr' + i + "_" + k + '">Prix ' + esc(p.name) + " " + esc(f.size) + '</label><input id="pr' + i + "_" + k + '" type="number" min="0" step="0.5" value="' + (+f.price || 0) + '" data-price="' + i + "," + k + '">' +
+          '<span class="step"><button type="button" data-st="' + i + "," + k + ',-1" aria-label="Enlever 1 au stock">−</button><label class="sr-only" for="st' + i + "_" + k + '">Stock ' + esc(p.name) + " " + esc(f.size) + '</label><input id="st' + i + "_" + k + '" type="number" min="0" step="1" value="' + (+f.stock || 0) + '" data-stock="' + i + "," + k + '"><button type="button" data-st="' + i + "," + k + ',1" aria-label="Ajouter 1 au stock">+</button></span>' +
+          '<span class="stock ' + fstate(f) + '">' + (f.pre ? "Précommande " + esc(f.pre) : fstate(f) === "out" ? "Rupture" + (f.back ? " · retour " + esc(f.back) : "") : LABEL[fstate(f)]) + "</span></div>";
+      }).join("");
+      return '<tr class="' + (p.hidden ? "is-hidden" : "") + '"><th scope="row"><div class="pname"><span class="swatch" style="background:' + esc(p.color) + '" aria-hidden="true"></span><div><b>' + esc(p.name) + "</b><span>" + esc(SHAPES[p.shape] || p.shape) + (p.label ? " · " + esc(p.label) : "") + (p.hidden ? " · masqué" : "") + "</span></div></div></th>" +
+        "<td>" + esc(CATS[p.cat] || p.cat) + "<br><span style=\"color:var(--ink-soft)\">" + esc(GENDERS[p.gender] || "Mixte") + "</span></td><td>" + fmts + '</td><td><span class="stock ' + s + '">' + LABEL[s] + "</span></td>" +
+        '<td><div class="row-actions"><button class="btn small" type="button" data-edit="' + i + '">✏️ Modifier</button><button class="btn small" type="button" data-hide="' + i + '">' + (p.hidden ? "👁 Afficher" : "🙈 Masquer") + '</button><button class="btn small danger" type="button" data-del="' + i + '">🗑 Supprimer</button></div></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="empty">Aucun produit.</td></tr>';
+  }
+  ["[data-search]", "[data-fcat]", "[data-fstock]"].forEach(function (s) { $(s).addEventListener("input", render); });
+
+  // quick edits in the table
+  document.addEventListener("change", function (e) {
+    var t = e.target, ik;
+    if (t.dataset.price) { ik = t.dataset.price.split(","); data.products[+ik[0]].formats[+ik[1]].price = Math.max(0, +t.value || 0); changed(); }
+    if (t.dataset.stock) { ik = t.dataset.stock.split(","); data.products[+ik[0]].formats[+ik[1]].stock = Math.max(0, Math.round(+t.value || 0)); changed(); render(); refocus("st" + ik[0] + "_" + ik[1]); }
+  });
+  function refocus(id) { var el = document.getElementById(id); if (el) el.focus(); }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.st) { var a = t.dataset.st.split(","), f = data.products[+a[0]].formats[+a[1]]; f.stock = Math.max(0, (+f.stock || 0) + +a[2]); changed(); render(); var b = document.querySelector('[data-st="' + t.dataset.st + '"]'); if (b) b.focus(); }
+    if (t.dataset.edit) openEditor(+t.dataset.edit);
+    if (t.dataset.hide) { var p = data.products[+t.dataset.hide]; p.hidden = !p.hidden; changed(); render(); toast(p.hidden ? "Produit masqué sur le site." : "Produit visible sur le site."); }
+    if (t.dataset.del) { var d = +t.dataset.del; confirmBox("Supprimer « " + data.products[d].name + " » ?", function () { data.products.splice(d, 1); changed(); render(); toast("Produit supprimé."); }); }
+  });
+  $("[data-add]").addEventListener("click", function () { openEditor(-1); });
+  $("[data-undo]").addEventListener("click", function () {
+    confirmBox("Annuler tous les changements pas encore enregistrés ?", function () { try { localStorage.removeItem("lunea-admin-draft"); } catch (e) {} data = JSON.parse(JSON.stringify(ORIGINAL)); dirty = false; render(); toast("Changements annulés."); });
+  });
+
+  // ---------------------------------------------------------------- editor
+  var ed = $("[data-editor]"), edForm = $("[data-editor-form]"), edIndex = -1, draftP = null;
+  function blank() { return { id: "", gender: "femme", name: "", cat: "visage", shape: "bottle", color: "#d9c3a0", type: [], need: [], rating: 4.5, reviews: 0, label: "", formats: [{ size: "50 ml", price: 20, stock: 10 }], desc: "", inci: "", use: "" }; }
+  function opts(map, v) { return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === v ? " selected" : "") + ">" + map[k] + "</option>"; }).join(""); }
+  function openEditor(i) {
+    edIndex = i; draftP = JSON.parse(JSON.stringify(i >= 0 ? data.products[i] : blank()));
+    paintEditor(); ed.showModal ? ed.showModal() : ed.setAttribute("open", "");
+    edForm.querySelector("#e-name").focus();
+  }
+  function paintEditor() {
+    var p = draftP;
+    edForm.innerHTML = '<h2 id="ed-title">' + (edIndex >= 0 ? "Modifier le produit" : "Nouveau produit") + "</h2>" +
+      '<div class="preview"><span class="swatch" data-pv-sw style="background:' + esc(p.color) + '" aria-hidden="true"></span><div><b data-pv-name>' + esc(p.name || "Nom du produit") + '</b><br><span style="color:var(--ink-soft)" data-pv-shape>' + esc(SHAPES[p.shape]) + "</span></div></div>" +
+      '<div class="grid2"><div class="field"><label for="e-name">Nom du produit</label><input id="e-name" data-f="name" maxlength="80" required value="' + esc(p.name) + '"><span class="err" data-err-name hidden style="color:var(--out);font-weight:600">Écris un nom.</span></div>' +
+      '<div class="field"><label for="e-label">Étiquette <small>(facultatif)</small></label><input id="e-label" data-f="label" maxlength="30" placeholder="Nouveau, Best-seller…" value="' + esc(p.label) + '"></div></div>' +
+      '<div class="grid3"><div class="field"><label for="e-cat">Univers</label><select id="e-cat" data-f="cat">' + opts(CATS, p.cat) + '</select></div>' +
+      '<div class="field"><label for="e-gender">Pour</label><select id="e-gender" data-f="gender">' + opts(GENDERS, p.gender) + '</select></div>' +
+      '<div class="field"><label for="e-shape">Forme (dessin et 3D)</label><select id="e-shape" data-f="shape">' + opts(SHAPES, p.shape) + "</select></div></div>" +
+      '<div class="grid3"><div class="field"><label for="e-color">Couleur du flacon</label><input id="e-color" type="color" data-f="color" value="' + esc(p.color) + '"></div>' +
+      '<div class="field"><label for="e-rating">Note sur 5</label><input id="e-rating" type="number" min="0" max="5" step="0.1" data-f="rating" value="' + (+p.rating || 0) + '"></div>' +
+      '<div class="field"><label for="e-reviews">Nombre d\'avis</label><input id="e-reviews" type="number" min="0" step="1" data-f="reviews" value="' + (+p.reviews || 0) + '"></div></div>' +
+      '<div class="grid2"><div class="field"><label for="e-type">Types de peau / cheveux</label><input id="e-type" data-f="type" value="' + esc((p.type || []).join(", ")) + '"><small>Séparés par des virgules : sèche, grasse, bouclés…</small></div>' +
+      '<div class="field"><label for="e-need">Besoins</label><input id="e-need" data-f="need" value="' + esc((p.need || []).join(", ")) + '"><small>Ex. : hydratation, éclat, réparation</small></div></div>' +
+      '<div class="field"><label for="e-desc">Description</label><textarea id="e-desc" data-f="desc" maxlength="400">' + esc(p.desc) + "</textarea></div>" +
+      '<div class="grid2"><div class="field"><label for="e-inci">Ingrédients</label><textarea id="e-inci" data-f="inci" maxlength="600">' + esc(p.inci) + "</textarea></div>" +
+      '<div class="field"><label for="e-use">Utilisation</label><textarea id="e-use" data-f="use" maxlength="300">' + esc(p.use) + "</textarea></div></div>" +
+      '<fieldset class="field" style="border:0;padding:0;margin:0"><legend style="font-weight:600;font-size:13px;margin-bottom:6px">Formats, prix et stock</legend><div class="formats">' +
+      p.formats.map(function (f, k) {
+        return '<div class="frow"><div class="field"><label for="f-size' + k + '">Format</label><input id="f-size' + k + '" data-ff="size" data-k="' + k + '" value="' + esc(f.size) + '" placeholder="50 ml"></div>' +
+          '<div class="field"><label for="f-price' + k + '">Prix (€)</label><input id="f-price' + k + '" type="number" min="0" step="0.5" data-ff="price" data-k="' + k + '" value="' + (+f.price || 0) + '"></div>' +
+          '<div class="field"><label for="f-stock' + k + '">Stock</label><input id="f-stock' + k + '" type="number" min="0" step="1" data-ff="stock" data-k="' + k + '" value="' + (+f.stock || 0) + '"></div>' +
+          '<div class="field"><label for="f-back' + k + '">Retour prévu</label><input id="f-back' + k + '" data-ff="back" data-k="' + k + '" value="' + esc(f.back || "") + '" placeholder="si rupture : 28 déc."></div>' +
+          '<div class="field"><label for="f-pre' + k + '">Précommande</label><input id="f-pre' + k + '" data-ff="pre" data-k="' + k + '" value="' + esc(f.pre || "") + '" placeholder="sortie : 15 janv."></div>' +
+          '<button class="btn small danger" type="button" data-rmf="' + k + '"' + (p.formats.length < 2 ? " disabled" : "") + ' aria-label="Retirer ce format">✕</button></div>';
+      }).join("") + '</div><button class="btn small" type="button" data-addf style="justify-self:start;margin-top:6px">＋ Ajouter un format</button></fieldset>' +
+      '<div class="dlg-foot"><button class="btn" type="button" data-ed-cancel>Annuler</button><button class="btn primary" type="submit">' + (edIndex >= 0 ? "Valider" : "Ajouter le produit") + "</button></div>";
+  }
+  edForm.addEventListener("input", function (e) {
+    var t = e.target;
+    if (t.dataset.f) {
+      var k = t.dataset.f, v = t.value;
+      if (k === "type" || k === "need") draftP[k] = v.split(",").map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean);
+      else if (k === "rating") draftP.rating = Math.min(5, Math.max(0, +v || 0));
+      else if (k === "reviews") draftP.reviews = Math.max(0, Math.round(+v || 0));
+      else draftP[k] = v;
+      if (k === "name") edForm.querySelector("[data-pv-name]").textContent = v || "Nom du produit";
+      if (k === "shape") edForm.querySelector("[data-pv-shape]").textContent = SHAPES[v] || v;
+      if (k === "color") edForm.querySelector("[data-pv-sw]").style.background = v;
+    }
+    if (t.dataset.ff) {
+      var f = draftP.formats[+t.dataset.k], key = t.dataset.ff;
+      f[key] = key === "price" ? Math.max(0, +t.value || 0) : key === "stock" ? Math.max(0, Math.round(+t.value || 0)) : t.value.trim() || undefined;
+    }
+  });
+  edForm.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    if (t.hasAttribute("data-addf")) { draftP.formats.push({ size: "", price: draftP.formats[0] ? draftP.formats[0].price : 0, stock: 0 }); paintEditor(); }
+    if (t.dataset.rmf) { draftP.formats.splice(+t.dataset.rmf, 1); paintEditor(); }
+    if (t.hasAttribute("data-ed-cancel")) closeDlg(ed);
+  });
+  edForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    draftP.name = String(draftP.name || "").trim();
+    if (!draftP.name) { edForm.querySelector("[data-err-name]").hidden = false; edForm.querySelector("#e-name").focus(); return; }
+    draftP.formats = draftP.formats.filter(function (f) { return f.size || f.price || f.stock; });
+    if (!draftP.formats.length) draftP.formats = [{ size: "", price: 0, stock: 0 }];
+    if (edIndex >= 0) data.products[edIndex] = draftP;
+    else { draftP.id = uniqueId(draftP.name); data.products.push(draftP); }
+    changed(); closeDlg(ed); render(); toast(edIndex >= 0 ? "Produit modifié." : "Produit ajouté.");
+  });
+  function uniqueId(name) {
+    var base = name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "produit", id = base, n = 2;
+    while (data.products.some(function (p) { return p.id === id; })) id = base + "-" + n++;
+    return id;
+  }
+
+  // ---------------------------------------------------------------- save = produits.js
+  var saver = $("[data-saver]");
+  function fileText() {
+    return "// Lunéa — catalogue des produits.\n// Ce fichier est écrit par l'Espace propriétaire (gestion.html). Tu peux aussi le modifier à la main.\n" +
+      "window.LUNEA_DATA = " + JSON.stringify(data, function (k, v) { return v === undefined ? undefined : v; }, 2) + ";\n";
+  }
+  $("[data-save]").addEventListener("click", function () { $("[data-code]").value = fileText(); saver.showModal ? saver.showModal() : saver.setAttribute("open", ""); });
+  $("[data-download]").addEventListener("click", function () {
+    var blob = new Blob([fileText()], { type: "text/javascript" }), a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "produits.js"; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    toast("Téléchargé ! Tape maintenant lunea-produits dans Ubuntu.");
+  });
+  $("[data-copy-code]").addEventListener("click", function () {
+    var ta = $("[data-code]");
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ta.value).then(function () { toast("Code copié."); }, function () { ta.closest("details").open = true; ta.select(); });
+    else { ta.closest("details").open = true; ta.select(); }
+  });
+  saver.querySelector("[data-close]").addEventListener("click", function () { closeDlg(saver); });
+
+  // ---------------------------------------------------------------- small helpers
+  var cf = $("[data-confirm]"), cfYes = null;
+  function confirmBox(text, yes) { $("[data-cf-text]").textContent = text; cfYes = yes; cf.showModal ? cf.showModal() : cf.setAttribute("open", ""); $("[data-cf-no]").focus(); }
+  $("[data-cf-no]").addEventListener("click", function () { closeDlg(cf); });
+  $("[data-cf-yes]").addEventListener("click", function () { closeDlg(cf); if (cfYes) cfYes(); });
+  function closeDlg(d) { d.close ? d.close() : d.removeAttribute("open"); }
+  var tt;
+  function toast(m) { var t = $("[data-toast]"); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(function () { t.hidden = true; }, 3200); }
+})();
+</script>
+</body>
+</html>

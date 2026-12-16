@@ -606,7 +606,7 @@ body { top: 0 !important; }
     <div><h3>Boutique</h3><ul><li><a href="#catalogue">Femme</a></li><li><a href="#catalogue">Homme</a></li><li><a href="#catalogue">Soin visage</a></li><li><a href="#catalogue">Capillaire</a></li><li><a href="#catalogue">Corps</a></li><li><a href="#catalogue">Maquillage</a></li><li><a href="#catalogue">Barbe & rasage</a></li></ul></div>
     <div><h3>Disponibilités</h3><ul><li><a href="#catalogue">État du stock</a></li><li><a href="#catalogue">Précommandes</a></li><li><a href="#catalogue">Alertes de retour</a></li><li><a href="#catalogue">Click & collect</a></li></ul></div>
     <div><h3>Aide</h3><ul><li><a href="#accueil">Livraison & retours</a></li><li><a href="#accueil">Suivi de commande</a></li><li><a href="#accueil">FAQ</a></li><li><a href="contact.html">Nous écrire</a></li></ul></div>
-    <div><h3>La maison</h3><ul><li><a href="#accueil">Notre histoire</a></li><li><a href="#accueil">Ingrédients</a></li><li><a href="#accueil">Mentions légales</a></li><li><a href="#accueil">CGV</a></li></ul></div>
+    <div><h3>La maison</h3><ul><li><a href="#accueil">Notre histoire</a></li><li><a href="#accueil">Ingrédients</a></li><li><a href="#accueil">Mentions légales</a></li><li><a href="#accueil">CGV</a></li><li><a href="gestion.html">Espace propriétaire</a></li></ul></div>
   </div>
   <div class="wrap foot-bottom"><span>© 2026 Lunéa — marque fictive, site de démonstration.</span><span>Paiement sécurisé · CB · Visa · Mastercard (démo)</span></div>
 </footer>
@@ -896,6 +896,7 @@ body { top: 0 !important; }
 
 </script>
 <div id="gt-hidden" aria-hidden="true"></div>
+<script src="produits.js"></script>
 <script>
 // ================================================================== RÉGLAGES DES MESSAGES « J'AIME »
 // Quand quelqu'un like un produit, la propriétaire du site reçoit un message :
@@ -910,7 +911,7 @@ var LIKE_SETTINGS = {
   "use strict";
   // ---------------------------------------------------------------- catalogue (marque fictive)
   // stock : quantité par format · pre : date de retour / sortie
-  var P = [
+  var P_DEFAULT = [
     { id: "serum-c", gender: "mixte", name: "Sérum Éclat Vitamine C", cat: "visage", shape: "dropper", color: "#e9a23b", type: ["normale", "terne"], need: ["éclat", "anti-âge"], rating: 4.8, reviews: 412, label: "Best-seller",
       formats: [{ size: "30 ml", price: 39, stock: 42 }, { size: "50 ml", price: 54, stock: 3 }], desc: "Un sérum à 15 % de vitamine C stabilisée qui unifie le teint et ravive l'éclat dès 7 jours.", inci: "Aqua, Ascorbyl Glucoside, Glycerin, Niacinamide, Citrus Aurantium Dulcis Fruit Extract…", use: "Matin, 3 gouttes sur peau propre avant la crème." },
     { id: "creme-hya", gender: "femme", name: "Crème Hydratation 72 h", cat: "visage", shape: "jar", color: "#cfe0ea", type: ["sèche", "sensible"], need: ["hydratation"], rating: 4.7, reviews: 288,
@@ -954,10 +955,22 @@ var LIKE_SETTINGS = {
     { id: "deo", gender: "homme", name: "Déodorant Minéral 48 h", cat: "corps", shape: "spray", color: "#5c7a6a", type: ["toutes"], need: ["fraîcheur"], rating: 4.3, reviews: 205,
       formats: [{ size: "100 ml", price: 13, stock: 2 }], desc: "Sans sels d'aluminium, à la pierre d'alun et au vétiver.", inci: "Aqua, Potassium Alum, Vetiveria Zizanoides Root Oil…", use: "Vaporiser sur aisselles propres et sèches." }
   ];
+  // le catalogue vient de produits.js (écrit par l'Espace propriétaire) ; sinon, la liste ci-dessus
+  var DATA = window.LUNEA_DATA || {};
+  var P = (Array.isArray(DATA.products) && DATA.products.length ? DATA.products : P_DEFAULT).map(function (p, i) {
+    var f = (Array.isArray(p.formats) && p.formats.length ? p.formats : [{ size: "", price: 0, stock: 0 }]).map(function (x) {
+      return { size: String(x.size || ""), price: +x.price || 0, stock: Math.max(0, Math.round(+x.stock || 0)), back: x.back || undefined, pre: x.pre || undefined };
+    });
+    return { id: String(p.id || "produit-" + i), gender: ["femme", "homme", "mixte"].indexOf(p.gender) !== -1 ? p.gender : "mixte", name: String(p.name || "Produit"),
+      cat: p.cat || "visage", shape: p.shape || "bottle", color: /^#[0-9a-f]{6}$/i.test(p.color || "") ? p.color : "#d9c3a0",
+      type: Array.isArray(p.type) ? p.type : [], need: Array.isArray(p.need) ? p.need : [], rating: +p.rating || 0, reviews: +p.reviews || 0,
+      label: p.label || "", formats: f, desc: p.desc || "", inci: p.inci || "", use: p.use || "", hidden: !!p.hidden };
+  }).filter(function (p) { return !p.hidden; });
   var CATS = { visage: "Soin visage", capillaire: "Capillaire", corps: "Corps", maquillage: "Maquillage", barbe: "Barbe & rasage" };
   var GENDERS = { femme: "Femme", homme: "Homme", mixte: "Mixte" };
   var STOCK = { ok: "En stock", low: "Stock faible", out: "Rupture", pre: "Précommande" };
-  var STORES = [["Lunéa Marais (Paris)", "10 h – 20 h", 0.95], ["Lunéa Bellecour (Lyon)", "10 h – 19 h", 0.82], ["Lunéa Vieux-Port (Marseille)", "10 h – 19 h", 0.7], ["Lunéa Capitole (Toulouse)", "10 h – 19 h 30", 0.58]];
+  var STORES_DEFAULT = [["Lunéa Marais (Paris)", "10 h – 20 h", 0.95], ["Lunéa Bellecour (Lyon)", "10 h – 19 h", 0.82], ["Lunéa Vieux-Port (Marseille)", "10 h – 19 h", 0.7], ["Lunéa Capitole (Toulouse)", "10 h – 19 h 30", 0.58]];
+  var STORES = Array.isArray(DATA.stores) && DATA.stores.length ? DATA.stores.map(function (x) { return [x.name, x.hours, +x.share || .5]; }) : STORES_DEFAULT;
   var FREE = 49, SHIP = 4.9;
 
   var euro = function (v) { return v.toFixed(2).replace(".", ",") + " €"; };
@@ -1009,7 +1022,9 @@ var LIKE_SETTINGS = {
 
   // ---------------------------------------------------------------- state
   var AZ = function (a, b) { return a.localeCompare(b, "fr", { sensitivity: "base" }); };
-  var F = { gender: new Set(), cat: new Set(), type: new Set(), need: new Set(), stock: new Set(), max: 80, q: "" }, SORT = "az";
+  var PMAX = Math.max(80, Math.ceil(Math.max.apply(null, P.map(function (p) { return minPrice(p); }).concat([0])) / 5) * 5);
+  var F = { gender: new Set(), cat: new Set(), type: new Set(), need: new Set(), stock: new Set(), max: PMAX, q: "" }, SORT = "az";
+  (function () { var r = document.getElementById("pmax"); r.max = PMAX; r.value = PMAX; document.querySelector("[data-price-out]").textContent = PMAX + " €"; })();
   var cart = load("lunea-cart", {}), favs = load("lunea-favs", {}), alerts = load("lunea-alerts", {});
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1066,7 +1081,7 @@ var LIKE_SETTINGS = {
   $("#q").addEventListener("input", function (e) { F.q = e.target.value.trim().toLowerCase(); renderGrid(); if (F.q) document.getElementById("catalogue").scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("[data-sort]").addEventListener("change", function (e) { SORT = e.target.value; renderGrid(); });
   $("[data-reset]").addEventListener("click", resetAll);
-  function resetAll() { ["gender", "cat", "type", "need", "stock"].forEach(function (k) { F[k].clear(); }); F.max = 80; $("#pmax").value = 80; $("[data-price-out]").textContent = "80 €"; F.q = ""; $("#q").value = ""; renderAll(); }
+  function resetAll() { ["gender", "cat", "type", "need", "stock"].forEach(function (k) { F[k].clear(); }); F.max = PMAX; $("#pmax").value = PMAX; $("[data-price-out]").textContent = PMAX + " €"; F.q = ""; $("#q").value = ""; renderAll(); }
   var ft = $("[data-filter-toggle]"), filters = $("#filters");
   ft.addEventListener("click", function () { var o = filters.classList.toggle("open"); ft.setAttribute("aria-expanded", String(o)); });
 
@@ -1108,13 +1123,13 @@ var LIKE_SETTINGS = {
   function renderChips() {
     var chips = [];
     ["gender", "stock", "cat", "type", "need"].forEach(function (k) { F[k].forEach(function (v) { chips.push([k, v, k === "stock" ? STOCK[v] : k === "cat" ? CATS[v] : k === "gender" ? GENDERS[v] : cap(v)]); }); });
-    if (F.max < 80) chips.push(["max", "", "Jusqu'à " + F.max + " €"]);
+    if (F.max < PMAX) chips.push(["max", "", "Jusqu'à " + F.max + " €"]);
     $("[data-chips]").innerHTML = chips.map(function (c) { return '<button type="button" class="chip" data-chip="' + c[0] + '" data-v="' + esc(c[1]) + '">' + esc(c[2]) + ' <span aria-hidden="true">×</span><span class="sr-only"> (retirer le filtre)</span></button>'; }).join("");
   }
   document.addEventListener("click", function (e) {
     var c = e.target.closest("[data-chip]");
     if (!c) return;
-    if (c.dataset.chip === "max") { F.max = 80; $("#pmax").value = 80; $("[data-price-out]").textContent = "80 €"; } else F[c.dataset.chip].delete(c.dataset.v);
+    if (c.dataset.chip === "max") { F.max = PMAX; $("#pmax").value = PMAX; $("[data-price-out]").textContent = PMAX + " €"; } else F[c.dataset.chip].delete(c.dataset.v);
     renderAll();
   });
   function card(p) {
@@ -1141,7 +1156,7 @@ var LIKE_SETTINGS = {
   }
   document.addEventListener("click", function (e) { if (e.target.closest("[data-reset2]")) resetAll(); });
   function renderUniverses() {
-    $("[data-universes]").innerHTML = Object.keys(CATS).sort(function (a, b) { return AZ(CATS[a], CATS[b]); }).map(function (k) {
+    $("[data-universes]").innerHTML = Object.keys(CATS).filter(function (k) { return P.some(function (p) { return p.cat === k; }); }).sort(function (a, b) { return AZ(CATS[a], CATS[b]); }).map(function (k) {
       var items = P.filter(function (p) { return p.cat === k; }).sort(function (a, b) { return AZ(a.name, b.name); }), avail = items.filter(function (p) { var s = pstate(p); return s === "ok" || s === "low"; }).length, hero = items[0];
       return '<button type="button" class="universe" data-univ="' + k + '"><span class="ph" style="' + bg(hero) + '" data-p3d="' + hero.id + '">' + art(hero, "u" + k) + "</span><div><b>" + CATS[k] + "</b><span>" + avail + " sur " + items.length + " disponibles</span></div></button>";
     }).join("");
@@ -1159,8 +1174,14 @@ var LIKE_SETTINGS = {
       return '<tr><th scope="row">' + s[0] + "</th><td>" + s[1] + '</td><td><span class="stock ' + st + '">' + n + " / " + P.length + "</span></td><td>" + (s[2] > .6 ? "Prêt en 2 h" : "Prêt demain") + "</td></tr>";
     }).join("");
   }
+  // choose products by id, completed with others if some were removed in the owner space
+  function pick(ids, n, keep) {
+    var out = ids.map(function (id) { return P.find(function (p) { return p.id === id; }); }).filter(Boolean);
+    P.forEach(function (p) { if (out.length < n && out.indexOf(p) === -1 && (!keep || keep(p))) out.push(p); });
+    return out.slice(0, n);
+  }
   function renderHero() {
-    var picks = ["serum-c", "creme-hya", "huile", "masque"].map(function (id) { return P.find(function (p) { return p.id === id; }); });
+    var picks = pick(["serum-c", "creme-hya", "huile", "masque"], 4);
     var pos = [[40, 120, .9], [150, 60, 1.15], [290, 110, 1], [360, 210, .75]];
     $("[data-hero]").innerHTML = picks.map(function (p, i) {
       var a = pos[i]; return '<g transform="translate(' + a[0] + "," + a[1] + ") scale(" + a[2] + ')">' + art(p, "h" + i).replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>";
@@ -1176,7 +1197,8 @@ var LIKE_SETTINGS = {
                 ["homme", "Homme", "Soins visage, barbe & rasage, cheveux et corps.", ["barbe-huile", "homme-energie", "deo"], "linear-gradient(135deg, #dfe6e8, #b9c7cc)"]];
     $("[data-who]").innerHTML = conf.map(function (c) {
       var items = P.filter(function (p) { return p.gender === c[0] || p.gender === "mixte"; }), avail = items.filter(function (p) { var s = pstate(p); return s === "ok" || s === "low"; }).length;
-      var art3 = c[3].map(function (id, i) { var p = P.find(function (x) { return x.id === id; }); return '<g transform="translate(' + (i * 95) + "," + (i === 1 ? 0 : 30) + ") scale(" + (i === 1 ? .95 : .8) + ')">' + art(p, "w" + c[0] + i).replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>"; }).join("");
+      var ids = pick(c[3], 3, function (p) { return p.gender === c[0] || p.gender === "mixte"; }).map(function (p) { return p.id; }); c[3] = ids;
+      var art3 = ids.map(function (id, i) { var p = P.find(function (x) { return x.id === id; }); return '<g transform="translate(' + (i * 95) + "," + (i === 1 ? 0 : 30) + ") scale(" + (i === 1 ? .95 : .8) + ')">' + art(p, "w" + c[0] + i).replace(/<svg[^>]*>|<\/svg>/g, "") + "</g>"; }).join("");
       return '<button type="button" class="who" data-gender-pick="' + c[0] + '" style="background:' + c[4] + '"><span class="txt"><b>' + c[1] + "</b><span>" + c[2] + "</span><span>" + avail + " soins disponibles maintenant</span><span class=\"go\">Voir la sélection " + c[1].toLowerCase() + ' →</span></span><span class="who-art"><svg viewBox="0 0 300 260" aria-hidden="true">' + art3 + "</svg>" + c[3].map(function (id, i) { return '<span class="slot3d" data-p3d="' + id + '" style="left:' + (i * 32) + "%;top:" + (i === 1 ? 0 : 12) + "%;width:36%;height:" + (i === 1 ? 92 : 80) + '%"></span>'; }).join("") + "</span></button>";
     }).join("");
   }

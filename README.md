@@ -49,6 +49,21 @@ Dans l'e-mail reçu, clique sur « Répondre » : tu réponds directement au vis
 
 Même clé que pour les likes : `lunea-cle` (elle se règle dans les deux pages).
 
+## Espace propriétaire : changer produits, prix et stock sans code
+
+Lien « Espace propriétaire » en bas du site (ou tape `lunea-gestion`).
+
+1. **Une seule fois** : tape `lunea-mdp` et choisis ton mot de passe.
+   Il n'est jamais écrit en clair : seule son empreinte (SHA-256) est gardée dans `gestion.html`.
+2. Ouvre la page, entre ton mot de passe : change les prix, le stock (boutons − / +),
+   ajoute, modifie, masque ou supprime des produits.
+3. Clique sur **💾 Enregistrer** puis **⬇️ Télécharger produits.js**.
+4. Tape `lunea-produits` : le nouveau catalogue remplace l'ancien et part sur GitHub.
+
+Tous les produits sont dans `produits.js`. Réinstaller Lunéa ne l'écrase pas, et garde ton mot de passe.
+Attention : le site est public et sans serveur. Le mot de passe protège la page, pas les données
+(le catalogue est de toute façon visible par tous sur le site).
+
 ## Nouveautés
 
 - **Tout le site en 3D** : chaque produit (catalogue, univers, Femme/Homme, accueil, vus récemment) est dessiné en 3D et tourne. Le produit survolé tourne plus vite.
